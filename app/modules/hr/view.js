@@ -1,30 +1,30 @@
-import { esc } from '../../core/ui.js?v=20261127f';
-import { pageTableHtml } from '../../shared/pager.js?v=20261127f';
-import { rtWon, retireRecordsSorted } from './retire.js?v=20261127f';
-import { otSummary, otPerson, otAmount } from './overtime.js?v=20261127f';
-import { PS_TRAVEL_LABEL, PS_TRAVEL_PER_DAY, PS_LONGTRIP_WEEKLY_MAX, PS_DOC_VER, payslipCalc, travelItemAmount } from './payslip.js?v=20261127f';
-import { PS_HISTORY_V7 } from './payslip-doc.js?v=20261127f';
-import { weeklyCardHtml } from './weekly-view.js?v=20261127f';
-import { purgeCardHtml, purgeChipHtml } from './recruit-purge-view.js?v=20261127f';
-import { historyCardHtml } from './history-view.js?v=20261127f';
-import { careerCardHtml } from './career-view.js?v=20261127f';
-import { docTplVer, DOC_TPL_CURRENT, DOC_TPL_HISTORY } from './frozen-docs.js?v=20261127f';
-import { shortTypeCardHtml, shortFormCardsHtml } from './short-view.js?v=20261127f';
-import { c7TypeCardHtml, c7PeriodCardHtml, c7PlaceCardHtml, c7HoursHtml, c7ItemsCardHtml, c7SumHtml } from './contract-v7-view.js?v=20261127f';
-import { capsInit, capsPanelHtml } from './caps-view.js?v=20261127f';
-import { PAY_BASIS_LABELS, payConv, annualStatus, annualSorted } from './annual.js?v=20261127f';
-import { sendLogText } from './sign.js?v=20261127f';
-import { maskedView } from './identity.js?v=20261127f';
-import { HOME_LISTS, homeListRows, SEAL_KEYS } from './home.js?v=20261127f';
-import { TRIP_TYPES, attCalendar, attMonthSummary, attDefaultBreak } from './attendance.js?v=20261127f';
-import { ADMIN_LEAVE_TYPES, ENTRY_LEAVE_TYPES } from './leave-admin.js?v=20261127f';
-import { LP_STAGE, LP_METHODS, LP_REPLY_LABEL, lpItems, lpSummary, lpFormCtx, lpFormInfo, lpRecsSorted } from './leave-promo.js?v=20261127f';
-import { _hzDot } from './leave-promo-docs.js?v=20261127f';
-import { DS_REASON, DS_EXEMPT, DS_DELIVERY, dsCalc, dsMessages } from './dismissal.js?v=20261127f';
-import { offerCalc, offerNotes, OFFER_KIND, OFFER_HB, OFFER_HW, OFFER_HF } from './offer.js?v=20261127f';
-import { isOffDay, holidayName } from '../../shared/holidays.js?v=20261127f';
-import { RANK_ORDER, deptOptions } from '../../shared/org.js?v=20261127f';
-import { counts, filterWorkers, stepNow, workPeriod, maskJumin, maskAccount, birthText, contractState, isResigned, EMP_TYPES, historyText, nextEmpNo, kstToday, leaveRows, leaveEntries, leaveTotals, wonText, filterEvents, JOB_PAGES, JOB_STATUS, JOB_OPT, JOB_OPT_DEFAULT, jobCompose, jobOrder, jobMeta, interviewsSorted, RRQ_STATUS, rrqKindOf, rrqDone, rrqFilter, rrqCounts, HC_TYPES, hcGrid, hcByDate, hcSort, EVAL_GRADES, gradeLabel, evalSorted, APP_STATUS, appStatusOf, appFilter, appCounts, splitInterview, resumeSections, SAL_POSITIONS, salRows, salMatrix, taxInfoOf, taxBasisNote } from './logic.js?v=20261127f';
+import { esc } from '../../core/ui.js?v=20261130a';
+import { pageTableHtml } from '../../shared/pager.js?v=20261130a';
+import { rtWon, retireRecordsSorted } from './retire.js?v=20261130a';
+import { otSummary, otPerson, otAmount } from './overtime.js?v=20261130a';
+import { PS_TRAVEL_LABEL, PS_TRAVEL_PER_DAY, PS_LONGTRIP_WEEKLY_MAX, PS_DOC_VER, payslipCalc, travelItemAmount } from './payslip.js?v=20261130a';
+import { PS_HISTORY_V7 } from './payslip-doc.js?v=20261130a';
+import { weeklyCardHtml } from './weekly-view.js?v=20261130a';
+import { purgeCardHtml, purgeChipHtml } from './recruit-purge-view.js?v=20261130a';
+import { historyCardHtml } from './history-view.js?v=20261130a';
+import { careerCardHtml } from './career-view.js?v=20261130a';
+import { docTplVer, DOC_TPL_CURRENT, DOC_TPL_HISTORY } from './frozen-docs.js?v=20261130a';
+import { shortTypeCardHtml, shortFormCardsHtml } from './short-view.js?v=20261130a';
+import { c7TypeCardHtml, c7PeriodCardHtml, c7PlaceCardHtml, c7HoursHtml, c7ItemsCardHtml, c7SumHtml } from './contract-v7-view.js?v=20261130a';
+import { capsInit, capsPanelHtml } from './caps-view.js?v=20261130a';
+import { PAY_BASIS_LABELS, payConv, annualStatus, annualSorted } from './annual.js?v=20261130a';
+import { sendLogText } from './sign.js?v=20261130a';
+import { maskedView } from './identity.js?v=20261130a';
+import { HOME_LISTS, homeListRows, SEAL_KEYS } from './home.js?v=20261130a';
+import { TRIP_TYPES, attCalendar, attMonthSummary, attDefaultBreak } from './attendance.js?v=20261130a';
+import { ADMIN_LEAVE_TYPES, ENTRY_LEAVE_TYPES } from './leave-admin.js?v=20261130a';
+import { LP_STAGE, LP_METHODS, LP_REPLY_LABEL, lpItems, lpSummary, lpFormCtx, lpFormInfo, lpRecsSorted } from './leave-promo.js?v=20261130a';
+import { _hzDot } from './leave-promo-docs.js?v=20261130a';
+import { DS_REASON, DS_EXEMPT, DS_DELIVERY, dsCalc, dsMessages } from './dismissal.js?v=20261130a';
+import { offerCalc, offerNotes, OFFER_KIND, OFFER_HB, OFFER_HW, OFFER_HF } from './offer.js?v=20261130a';
+import { isOffDay, holidayName } from '../../shared/holidays.js?v=20261130a';
+import { RANK_ORDER, deptOptions } from '../../shared/org.js?v=20261130a';
+import { counts, filterWorkers, stepNow, workPeriod, maskJumin, maskAccount, birthText, contractState, isResigned, EMP_TYPES, historyText, nextEmpNo, kstToday, leaveRows, leaveEntries, leaveTotals, wonText, filterEvents, JOB_PAGES, JOB_STATUS, JOB_OPT, JOB_OPT_DEFAULT, jobCompose, jobOrder, jobMeta, interviewsSorted, RRQ_STATUS, rrqKindOf, rrqDone, rrqFilter, rrqCounts, HC_TYPES, hcGrid, hcByDate, hcSort, EVAL_GRADES, gradeLabel, evalSorted, APP_STATUS, appStatusOf, appFilter, appCounts, splitInterview, resumeSections, SAL_POSITIONS, salRows, salMatrix, taxInfoOf, taxBasisNote } from './logic.js?v=20261130a';
 
 const chip = (text, tone) => '<span class="jh-chip" data-tone="' + tone + '">' + esc(text) + '</span>';
 const card = (title, body, right) => '<section class="jh-card"><div class="jh-panel__head"><h3>' + esc(title) + '</h3>' + (right || '') + '</div>' + body + '</section>';
@@ -513,7 +513,7 @@ export function payslipListHtml(st) {
   const left = card('근로자 목록', '<div class="jh-hr__pad">' + st.pWorkers.map((x) => '<button type="button" class="jh-btn" data-variant="' + (x.id === st.pListWid ? 'primary' : 'secondary') + '" data-p-listworker="' + esc(x.id) + '" style="justify-content:flex-start;width:100%">' + esc((x.name || '') + (x.rank ? ' ' + x.rank : '')) + '</button>').join('') + '</div>');
   const w = st.pWorkers.find((x) => x.id === st.pListWid);
   const right = !w ? '<div class="jh-empty">좌측에서 근로자를 선택하세요</div>' : card(w.name + ' 급여명세서', st.pSlips.length ? '<div class="jh-hr__pad">' + st.pSlips.map((d) => { const ver = docTplVer(d); return '<div class="jh-hr__post"><div class="jh-hr__bar"><strong>' + esc(d.month) + '</strong>' + chip(ver, ver === PS_DOC_VER ? 'muted' : 'accent') + '<span class="jh-field__hint">지급일 ' + esc(d.payDate || '-') + '</span></div><div style="font-size:var(--fs-lg);font-weight:800">' + pw(d.netPay) + '원</div><div class="jh-hr__bar"><button type="button" class="jh-btn" data-variant="secondary" data-p-print="' + esc(d.id) + '">🖨 PDF 출력</button><button type="button" class="jh-btn" data-variant="ghost" data-p-del="' + esc(d.id) + '">삭제</button></div><div class="jh-hr__bar"><button type="button" class="jh-btn" data-variant="ghost" data-p-mail="' + esc(d.id) + '">📧 메일 발송</button><button type="button" class="jh-btn" data-variant="ghost" data-p-link="' + esc(d.id) + '">🔗 열람 링크·QR</button></div><div class="jh-field__hint">' + esc(sendLogText((st.pLog || {})['payslip:' + d.id])) + '</div>' + (ver !== PS_DOC_VER ? '<div class="jh-field__hint">저장 당시 양식 ' + esc(ver) + ' 그대로 출력합니다(양식 동결).</div>' : '') + '</div>'; }).join('') + '</div>' : '<div class="jh-empty">' + esc(w.name) + '의 급여명세서가 없습니다.</div>');
-  return (st.pTpl ? tplHistoryHtml('payslip', '급여명세서') : '') + '<div class="jh-hr__bar"><button type="button" class="jh-btn" data-variant="primary" data-p-act="write">✏️ 작성</button><button type="button" class="jh-btn" data-variant="ghost" data-p-act="tpl">📜 양식 이력</button></div><div class="jh-hr__split"><div class="jh-hr__col">' + left + '</div><div class="jh-hr__col">' + right + '</div></div>';
+  return (st.pTpl ? tplHistoryHtml('payslip', '급여명세서') : '') + '<div class="jh-hr__bar"><button type="button" class="jh-btn" data-variant="primary" data-p-act="write">✏️ 작성</button><button type="button" class="jh-btn" data-variant="ghost" data-p-act="tpl">📜 양식 이력</button></div><div class="jh-hr__split"><div class="jh-hr__col jh-hr__col--stick">' + left + '</div><div class="jh-hr__col">' + right + '</div></div>';
 }
 
 /** 연봉계약서 */
