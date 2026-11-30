@@ -1,30 +1,30 @@
-import { fetchAll, fetchOne } from './data.js?v=20261130f';
-import { listHtml, detailHtml } from './views.js?v=20261130f';
-import { tabCounts, edocPrintTitle, filterDocs } from './logic.js?v=20261130f';
-import { bulkTargets, bulkConfirmBody, bulkChunks, runBulk, bulkResultText } from './bulk-logic.js?v=20261130f';
-import { buildHash, navigate } from '../../core/router.js?v=20261130f';
-import { sidenavHtml } from '../../shared/sidenav.js?v=20261130f';
-import { edocSideCfg, URL_DEFAULTS } from './nav.js?v=20261130f';
-import { db, collection, doc, getDoc, addDoc, updateDoc, setDoc, serverTimestamp } from '../../core/firebase.js?v=20261130f';
-import { toast } from '../../core/ui.js?v=20261130f';
-import { confirmDialog } from '../../core/dialog.js?v=20261130f';
-import { loadDirectory, resetDirectory } from './directory.js?v=20261130f';
-import { act, partAct } from './api.js?v=20261130f';
-import * as C from './compose.js?v=20261130f';
-import { paperHtml, printPanelHtml, canPrint } from './print-view.js?v=20261130f';
-import { loadAttendRecord } from '../../shared/attendance-load.js?v=20261130f';
-import { homeLists, homeHtml, worktimeHtml, leaveBoxHtml, todoHtml, pipelineHtml, recentHtml, homeTarget, dailyHtml } from './home-view.js?v=20261130f';
-import { kstKey } from './home-daily.js?v=20261130f';
-import { isOffDay } from '../../shared/holidays.js?v=20261130f';
-import { todoCounts } from './home-stats.js?v=20261130f';
-import { loadWorkers, loadMonthAttendance, loadHolidays } from './home-data.js?v=20261130f';
-import { findWorker, calcLeaveBalance, computeLeaveHoursForMonth, monthlyStandardHours, monthlyMaxOvertimeHours, worktimeSummary, leaveDocsOf } from './home-calc.js?v=20261130f';
-import { adminHtml, policyHtml, guideHtml, companyHtml } from './settings-view.js?v=20261130f';
-import * as AT from './attach-logic.js?v=20261130f';
-import { uploadFile, removeFile, openFile } from './attach.js?v=20261130f';
-import * as SL from './settings-logic.js?v=20261130f';
-import { chooserHtml, newDocLayoutHtml, composeHtml, partsHtml, lineEditorHtml, suggestHtml, balanceHintHtml, attendHintHtml, attachHtml } from './compose-view.js?v=20261130f';
-import { printWithTitle } from '../../shared/print-title.js?v=20261130f';
+import { fetchAll, fetchOne } from './data.js?v=20261130g';
+import { listHtml, detailHtml } from './views.js?v=20261130g';
+import { tabCounts, edocPrintTitle, filterDocs } from './logic.js?v=20261130g';
+import { bulkTargets, bulkConfirmBody, bulkChunks, runBulk, bulkResultText } from './bulk-logic.js?v=20261130g';
+import { buildHash, navigate } from '../../core/router.js?v=20261130g';
+import { sidenavHtml } from '../../shared/sidenav.js?v=20261130g';
+import { edocSideCfg, URL_DEFAULTS } from './nav.js?v=20261130g';
+import { db, collection, doc, getDoc, addDoc, updateDoc, setDoc, serverTimestamp } from '../../core/firebase.js?v=20261130g';
+import { toast } from '../../core/ui.js?v=20261130g';
+import { confirmDialog } from '../../core/dialog.js?v=20261130g';
+import { loadDirectory, resetDirectory } from './directory.js?v=20261130g';
+import { act, partAct } from './api.js?v=20261130g';
+import * as C from './compose.js?v=20261130g';
+import { paperHtml, printPanelHtml, canPrint } from './print-view.js?v=20261130g';
+import { loadAttendRecord } from '../../shared/attendance-load.js?v=20261130g';
+import { homeLists, homeHtml, worktimeHtml, leaveBoxHtml, todoHtml, pipelineHtml, recentHtml, homeTarget, dailyHtml } from './home-view.js?v=20261130g';
+import { kstKey } from './home-daily.js?v=20261130g';
+import { isOffDay } from '../../shared/holidays.js?v=20261130g';
+import { todoCounts } from './home-stats.js?v=20261130g';
+import { loadWorkers, loadMonthAttendance, loadHolidays } from './home-data.js?v=20261130g';
+import { findWorker, calcLeaveBalance, computeLeaveHoursForMonth, monthlyStandardHours, monthlyMaxOvertimeHours, worktimeSummary, leaveDocsOf } from './home-calc.js?v=20261130g';
+import { adminHtml, policyHtml, guideHtml, companyHtml } from './settings-view.js?v=20261130g';
+import * as AT from './attach-logic.js?v=20261130g';
+import { uploadFile, removeFile, openFile } from './attach.js?v=20261130g';
+import * as SL from './settings-logic.js?v=20261130g';
+import { chooserHtml, newDocLayoutHtml, composeHtml, partsHtml, lineEditorHtml, suggestHtml, balanceHintHtml, attendHintHtml, attachHtml } from './compose-view.js?v=20261130g';
+import { printWithTitle } from '../../shared/print-title.js?v=20261130g';
 
 
 export const manifest = {
@@ -243,6 +243,7 @@ async function mountCompose(root, route, ctx) {
 
   const S = { files: [], uploading: [], attachError: '', type: null, values: null, errors: {}, line: null, ui: { search: '', picked: null, lineError: '' }, edit: null, rejectReason: '', formError: '', busy: false, ctx: null, docRef: null, createdMs: null, partsOn: !!(dir && dir.partsOn), partsUi: { custom: false, texts: {}, preview: null, previewError: '' }, partsSeq: 0, partsSaved: null, partsMain: '' };
   const lc = (type) => Object.assign(C.lineContext(me, dir.policy, dir.guides, dir.users, type), { projects: dir.projects, vehicles: dir.vehicles });
+  const projs = () => (dir && dir.projects) || (S.ctx && S.ctx.projects) || [];   // (2026-11-26 위치 이동: 기존 문서 열기 코드가 이 줄보다 먼저 실행돼 'Cannot access projs before initialization' 으로 빠지고, 저장돼 있던 참여 칩이 대표 프로젝트 하나로 줄던 문제) 칩 항목(영업기획 id·PJT 관리 id 연결 포함)
 
   if (route.segs[0] === 'edit') {
     const [, dt, did] = route.segs;
@@ -289,7 +290,6 @@ async function mountCompose(root, route, ctx) {
     const sec = root.querySelector('#edoc-line-section'); if (!sec) return;
     sec.innerHTML = '<h3 class="jh-form__h">결재선</h3>' + lineEditorHtml(S.line, S.ctx, S.ui);
   };
-  const projs = () => (dir && dir.projects) || (S.ctx && S.ctx.projects) || [];   // 칩 항목(영업기획 id·PJT 관리 id 연결 포함)
   const paintParts = () => { const el = root.querySelector('#edoc-parts'); if (el) el.innerHTML = partsHtml(S); };
   const refreshPreview = async () => { // 둘 이상 고르면 서버가 기본 비율(그날 일용직 공수 비율, 없으면 균등)을 계산해 준다 — 늦게 온 응답이 최신 선택을 덮지 않게 요청 번호로 거른다
     if (!S.partsOn) return; if (!C.partsNeedsPreview(S.values, S.partsUi)) { S.partsUi.preview = null; S.partsUi.previewError = ''; paintParts(); return; }
