@@ -3,11 +3,11 @@
 import { mountScheduleBoard, SCHEDULE_CONFIG } from '../shared/schedule-board.js?v=20261210b';
 import * as edoc from './edoc/index.js?v=20261210b';
 import * as attendance from './attendance/index.js?v=20261210b';
-import * as calendar from './calendar/index.js?v=20261210b';
+import * as calendar from './calendar/index.js?v=20261214a';
 import * as company from './company/index.js?v=20261210b';
 import * as evalm from './eval/index.js?v=20261210b';
-import * as finance from './finance/index.js?v=20261210b';
-import * as plan from './plan/index.js?v=20261210b';
+import * as finance from './finance/index.js?v=20261214a';
+import * as plan from './plan/index.js?v=20261214a';
 import * as general from './general/index.js?v=20261210b';
 import * as hr from './hr/index.js?v=20261210b';
 import * as entry from './entry/index.js?v=20261210b';
