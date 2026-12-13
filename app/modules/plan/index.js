@@ -39,7 +39,7 @@ import { mandaySource, monthDays, sumMandayDays, duplicateSources, applyMandayFe
 import { monthlyMgmtHtml } from './monthly-mgmt-view.js?v=20261210b';
 import { createMonthlyMgmtController } from './monthly-mgmt-io.js?v=20261210b';
 import { monthlyMgmtCsv, monthlyMgmtCsvName } from './monthly-mgmt-csv.js?v=20261210b';
-import { mountEmbedded } from '../calendar/index.js?v=20261210b';
+import { mountEmbedded } from '../calendar/index.js?v=20261214a';
 import { SCHEDULE_CONFIG } from '../../shared/schedule-logic.js?v=20261210b';
 
 /** 영업기획(플랫폼 기본 모듈): 구포털 기획(gihoek)을 탭 하나씩 새 화면으로 옮기는 중. 관리자 전용 — 데이터는 gihoek_* 컬렉션 그대로.

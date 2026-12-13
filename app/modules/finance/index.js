@@ -16,7 +16,7 @@ import { pjtTagHtml, pjtSplitDialogHtml, pjtRuleDialogHtml, monthlyHtml, forecas
 /** 재무회계 — 복식 원장·가져오기·재무제표. 영업기획·인사총무와 분리된 영역(관리자·재무회계팀·perms.finance). 설계: 기획_재무제표_설계_r1.md */
 import { financePerm, financeEditPerm, financeSectionAllowed } from '../../shared/finance-perm.js?v=20261210b';
 import { printWithTitle } from '../../shared/print-title.js?v=20261210b';
-import { mountEmbedded } from '../calendar/index.js?v=20261210b';
+import { mountEmbedded } from '../calendar/index.js?v=20261214a';
 import { SCHEDULE_CONFIG } from '../../shared/schedule-logic.js?v=20261210b';
 /** 실제 메뉴 등록은 공용 틀(modules/legacy/list.js 의 finance 정의 — 인사총무와 같은 사이드바·내용 영역). 여기의 값은 규약(manifest+mount)용이며 권한은 같은 함수를 쓴다 */
 export const manifest = { id: 'finance', order: 25, title: '재무회계', icon: '📒', defaultHash: '#/finance/home', perm: financePerm };
