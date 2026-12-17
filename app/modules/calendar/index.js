@@ -1,14 +1,15 @@
-import { calendarProvidersFor } from '../../core/registry.js?v=20261217a';
-import { toast } from '../../core/ui.js?v=20261217a';
-import { confirmDialog } from '../../core/dialog.js?v=20261217a';
-import { loadHolidays, isHoliday } from '../../shared/holidays.js?v=20261217a';
-import { dateKey, parseMonth, monthKey, shiftMonth, gridRange, groupByDay, mergeResults, visibleEvents, makeEvent, canWrite, isView, defaultView, viewRange, shiftAnchor, listDates, rangeTitle, AGENDA_DAYS } from './logic.js?v=20261217a';
-import { leaveProvider, companyProvider, deleteCompanyEvent, setCompanyDone, invalidateCompany } from './data.js?v=20261217a';
-import { gridHtml, dayHtml, noticeHtml, widgetFrameHtml, embeddedFrameHtml, listFrameHtml, fullFrameHtml, agendaHtml, blankDraft, draftOf } from './view.js?v=20261217a';
-import { openEventForm } from './form.js?v=20261217a';
-import { emptyForm } from '../../shared/schedule-view.js?v=20261217a';
-import { openScheduleDialog, deleteScheduleEvent, setScheduleDone } from '../../shared/schedule-actions.js?v=20261217a';
-import { formFromEvent, boardEvent } from '../../shared/schedule-logic.js?v=20261217a';
+import { fortnight } from './home-grid.js?v=20261217b';
+import { calendarProvidersFor } from '../../core/registry.js?v=20261217b';
+import { toast } from '../../core/ui.js?v=20261217b';
+import { confirmDialog } from '../../core/dialog.js?v=20261217b';
+import { loadHolidays, isHoliday } from '../../shared/holidays.js?v=20261217b';
+import { dateKey, parseMonth, monthKey, shiftMonth, gridRange, groupByDay, mergeResults, visibleEvents, makeEvent, canWrite, isView, defaultView, viewRange, shiftAnchor, listDates, rangeTitle, AGENDA_DAYS } from './logic.js?v=20261217b';
+import { leaveProvider, companyProvider, deleteCompanyEvent, setCompanyDone, invalidateCompany } from './data.js?v=20261217b';
+import { showHomeEvent, gridHtml, dayHtml, noticeHtml, widgetFrameHtml, embeddedFrameHtml, listFrameHtml, fullFrameHtml, agendaHtml, blankDraft, draftOf } from './view.js?v=20261217b';
+import { openEventForm } from './form.js?v=20261217b';
+import { emptyForm } from '../../shared/schedule-view.js?v=20261217b';
+import { openScheduleDialog, deleteScheduleEvent, setScheduleDone } from '../../shared/schedule-actions.js?v=20261217b';
+import { formFromEvent, boardEvent } from '../../shared/schedule-logic.js?v=20261217b';
 
 /** 일정 모듈 = 플랫폼 기본 모듈. 자기 일정(회사 일정·연차·휴무)을 내놓고, 다른 모듈이 manifest.calendar 로 등록한 일정도 한 달력에 모은다.
  *  사이드바에는 두지 않는다(nav:false) — 홈의 일정 위젯과 그 안의 보기 방식(안건·하루·3일·월)으로 쓴다. */
@@ -43,15 +44,23 @@ async function loadRange(me, range, force, only) {
 function createCalendar(el, me, widget, route, opts) {
   const now = new Date(); const q = (route && route.query) || {}; const today = dateKey(now);
   const asked = isView(q.v) ? q.v : (q.ym && !q.v ? 'month' : '');   // 주소에 보기가 있으면 그것, 월(ym)만 있으면 월 보기(옛 링크), 없으면 저장된 선택 → 기기별 기본
-  const view = widget ? 'month' : (asked || defaultView(isPhone(), readView()));   // 홈 위젯은 월 달력만
+  const view = widget ? 'month' : (asked || defaultView(isPhone(), readView()));   // 홈은 월 달력 격자를 2주 보기에도 사용
   const pm = parseMonth(widget ? '' : q.ym, now); const weeks = widget ? 6 : 0;
   const S = { widget: !!widget, readOnly: !!(opts && opts.readOnly) || !!(opts && opts.board && !(me && me.admin)), embedded: !!(opts && opts.embedded), board: (opts && opts.board) || null, view, y: pm.y, m: pm.m, today, off: readOff(), events: [], failed: [], hidden: [], loading: true, seq: 0, weeks, extra: 0, limit: widget ? 5 : Infinity, title: '', sel: '', anchor: '', range: null };
   S.sel = widget ? today : (/^\d{4}-\d{2}-\d{2}$/.test(q.d || '') ? q.d : (pm.y === now.getFullYear() && pm.m === now.getMonth() + 1 ? today : monthKey(pm.y, pm.m) + '-01'));
+  const home = widget && !S.embedded;
+  S.desktop = home && !isPhone();
+  S.twoWeeks = false;
+  if (S.desktop) S.weeks = 0;
   S.anchor = S.view === 'agenda' && !(q.d && !widget) ? today : S.sel;
   const only = (S.board && S.board.only) || null;
   const providers = providersOf(me, only);
-  const rangeOf = () => (S.view === 'month' ? gridRange(S.y, S.m, weeks) : viewRange(S.view, S.anchor, S.extra));
-  S.range = rangeOf(); S.title = S.view === 'month' ? S.y + '년 ' + S.m + '월' : rangeTitle(S.view, S.range);
+  const rangeOf = () => S.twoWeeks ? fortnight(S.anchor) : (S.view === 'month' ? gridRange(S.y, S.m, S.weeks) : viewRange(S.view, S.anchor, S.extra));
+  const titleOf = () => {
+    if (S.twoWeeks) return [S.range.from, S.range.to].map(d => d.slice(5).replace('-', '.')).join(' – ');
+    return S.view === 'month' ? S.y + '년 ' + S.m + '월' : rangeTitle(S.view, S.range);
+  };
+  S.range = rangeOf(); S.title = titleOf();
   el.onclick = null; el.onchange = null; el.oninput = null;
   if (S.embedded) el.classList.add('jh-cal-embed');
   el.innerHTML = widget ? (S.embedded ? embeddedFrameHtml(S, providers, me) : widgetFrameHtml(S, providers, me)) : fullFrameHtml(S, providers, me);
@@ -60,11 +69,18 @@ function createCalendar(el, me, widget, route, opts) {
   let bd = {};
   const reserve = () => { /* 홈은 카드를 내용 높이로 둔다(미리 큰 자리를 잡지 않음) */ };
   const recompute = () => { bd = groupByDay(visibleEvents(S.events, S.off), S.range, { isHoliday }); };
-  const paintTitle = () => { S.title = S.view === 'month' ? S.y + '년 ' + S.m + '월' : rangeTitle(S.view, S.range); titleEl.textContent = S.title; };
+  const paintTitle = () => { S.title = titleOf(); titleEl.textContent = S.title; };
   const paintViews = () => { root.setAttribute('data-view', S.view); el.querySelectorAll('[data-view]').forEach((b) => { if (b.classList.contains('jh-segmented__item')) b.setAttribute('aria-pressed', String(b.getAttribute('data-view') === S.view)); }); reserve(); };
   const paintFilterN = () => { const n = $('[data-cal-filter-n]'); if (n) n.textContent = providers.filter((p) => S.off.indexOf(p.id) === -1).length + '/' + providers.length; };
   const paintBody = () => {
-    if (S.view === 'month') { grid.innerHTML = gridHtml(S, bd); if (dayEl) dayEl.innerHTML = S.loading ? '' : dayHtml(S, bd, me); }
+    if (home) {
+      const controls = $('[data-home-period]');
+      if (dayEl) dayEl.hidden = S.twoWeeks;
+      controls.hidden = !S.desktop;
+      controls.classList.toggle('jh-segmented', S.desktop);
+      controls.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.period === 'two') === S.twoWeeks)));
+    }
+    if (S.view === 'month') { grid.innerHTML = gridHtml(S, bd); if (dayEl) dayEl.innerHTML = S.loading || S.twoWeeks ? '' : dayHtml(S, bd, me); }
     else { const dates = listDates(S.view, bd, S.range, S.today); grid.innerHTML = agendaHtml(S, bd, me, dates, S.view === 'agenda' && !S.loading, S.limit); if (dayEl) dayEl.innerHTML = ''; }
     grid.setAttribute('aria-busy', S.loading ? 'true' : 'false');
   };
@@ -72,8 +88,9 @@ function createCalendar(el, me, widget, route, opts) {
   const urlSync = () => { if (widget) return; const p = S.view === 'month' ? 'ym=' + monthKey(S.y, S.m) + '&d=' + S.sel : 'd=' + S.anchor; history.replaceState(history.state, '', '#/calendar/month?v=' + S.view + '&' + p); };
   const paintAll = () => { recompute(); paintViews(); paintTitle(); paintBody(); paintNote(); paintFilterN(); };
   const selectDay = (key) => {   // 월 보기에서 날짜를 누를 때는 달력을 다시 그리지 않고 선택 표시만 옮긴다(깜박임·스크롤 튐 없음)
+    if (S.desktop && dayEl) dayEl.scrollTop = 0;
     S.sel = key; const old = grid.querySelector('[aria-current="date"]'); if (old) old.removeAttribute('aria-current');
-    const nw = grid.querySelector('[data-day="' + key + '"]'); if (nw) nw.setAttribute('aria-current', 'date'); if (dayEl) dayEl.innerHTML = dayHtml(S, bd, me); urlSync();
+    const nw = grid.querySelector('[data-day="' + key + '"]'); if (nw) nw.setAttribute('aria-current', 'date'); if (dayEl && !S.twoWeeks) dayEl.innerHTML = dayHtml(S, bd, me); urlSync();
   };
   const adapt = (evs) => (S.board ? evs.map((e) => boardEvent(e, S.board)) : evs);   // 모듈 홈: 그 모듈 일정만 고칠 수 있다(등록도 그 모듈 일정으로 저장)
   const afterBoard = () => { clearCache(); load(true); };
@@ -98,12 +115,55 @@ function createCalendar(el, me, widget, route, opts) {
   // addEventListener 는 다른 화면으로 가도 남아 홈 위젯의 같은 버튼을 두 번 처리했다(등록 창이 두 개). 속성 처리기는 다음 화면이 el.onclick = null 로 지운다.
   const onClick = async (ev) => {
     const t = ev.target;
+    const detail = t.closest('[data-detail]');
+    if (S.desktop && detail) {
+      const event = (bd[S.sel] || [])[Number(detail.dataset.detail)];
+      if (event) showHomeEvent(S.twoWeeks ? root : dayEl, event, S, me);
+      return;
+    }
+    const upcoming = t.closest('[data-follow-day]');
+    if (S.desktop && upcoming) {
+      selectDay(upcoming.dataset.followDay);
+      grid.querySelector('[aria-current="date"]')?.focus({ preventScroll: true });
+      return;
+    }
+    const period = t.closest('[data-period]');
+    if (S.desktop && period) {
+      const two = period.dataset.period === 'two';
+      if (two === S.twoWeeks) return;
+      S.twoWeeks = two;
+      S.anchor = S.sel;
+      goMonth(+S.sel.slice(0,4), +S.sel.slice(5,7), S.sel);
+      return;
+    }
+    if (S.twoWeeks) {
+      const step = t.closest('[data-cal-nav]');
+      if (step || t.closest('[data-cal-today]')) {
+        S.anchor = step ? shiftAnchor('agenda', S.anchor, +step.dataset.calNav) : dateKey(new Date());
+        S.sel = S.anchor;
+        load(false);
+        return;
+      }
+    }
     const vb = t.closest('.jh-segmented__item[data-view]'); if (vb) { setView(vb.getAttribute('data-view')); return; }
     const nav = t.closest('[data-cal-nav]'); if (nav) { const d = +nav.getAttribute('data-cal-nav'); if (S.view === 'month') { const n = shiftMonth(S.y, S.m, d); goMonth(n.y, n.m); } else { S.anchor = shiftAnchor(S.view, S.anchor, d); S.extra = 0; load(false); } return; }
     if (t.closest('[data-cal-today]')) { if (S.view === 'month') { const n = new Date(); goMonth(n.getFullYear(), n.getMonth() + 1, dateKey(n)); } else { S.anchor = today; S.extra = 0; load(false); } return; }
     const mb = t.closest('[data-more]'); if (mb) { if (+mb.getAttribute('data-hidden') > 0) { S.limit += 5; paintBody(); } else { S.extra += AGENDA_DAYS; load(false); } return; }   // 가려 둔 줄이 있으면 먼저 펼치고, 다 보였으면 14일 더 불러옴
     const pv = t.closest('[data-prov]'); if (pv) { const id = pv.getAttribute('data-prov'); S.off = S.off.indexOf(id) === -1 ? S.off.concat(id) : S.off.filter((x) => x !== id); saveOff(S.off); pv.setAttribute('aria-pressed', String(S.off.indexOf(id) === -1)); recompute(); paintBody(); paintFilterN(); return; }
-    const dy = t.closest('[data-day]'); if (dy) { const key = dy.getAttribute('data-day'); if (dy.hasAttribute('data-out')) { const p = key.split('-'); goMonth(+p[0], +p[1], key); } else selectDay(key); return; }
+    const dy = t.closest('[data-day]');
+    if (dy) {
+      const key = dy.dataset.day;
+      if (S.twoWeeks) {
+        selectDay(key);
+        const items = bd[key] || [];
+        const chip = t.closest('[data-event-index]');
+        if (items.length) showHomeEvent(root, chip ? items[Number(chip.dataset.eventIndex)] : items, S, me);
+      } else if (dy.hasAttribute('data-out')) {
+        const p = key.split('-');
+        goMonth(+p[0], +p[1], key);
+      } else selectDay(key);
+      return;
+    }
     if (t.closest('[data-new]')) { if (canWrite(me) && !S.readOnly && S.board) openScheduleDialog({ cfg: S.board, me, form: emptyForm(S.board, S.view === 'month' ? S.sel : (S.anchor || today)), onSaved: afterBoard }); else if (canWrite(me) && !S.readOnly) openEventForm({ me, draft: blankDraft(S.view === 'month' ? S.sel : (S.anchor || today)), editing: null, onSaved: afterSaved }); return; }
     const ed = t.closest('[data-edit]'); if (ed && !S.readOnly) { const e = S.events.find((x) => (x.source === 'company' || (S.board && x.source === S.board.source)) && x.ref === ed.getAttribute('data-edit')); if (e && S.board && e.source === S.board.source) openScheduleDialog({ cfg: S.board, me, form: formFromEvent(e), done: e.done, onSaved: afterBoard }); else if (e) openEventForm({ me, draft: draftOf(e), editing: e.ref, onSaved: afterSaved }); return; }
     const df = t.closest('[data-delfuture]'); if (df && !S.readOnly && S.board) { const e = S.events.find((x) => x.source === S.board.source && x.ref === df.getAttribute('data-delfuture')); if (e && await deleteScheduleEvent(S.board, e, 'future')) afterBoard(); return; }
@@ -121,9 +181,37 @@ function createCalendar(el, me, widget, route, opts) {
     catch (err) { console.error(err); c.checked = !c.checked; toast('완료 표시를 저장하지 못했습니다.'); }
   };
   el.onchange = onChange;
-  if (widget && !S.embedded) {   // 홈: 옆 "일정 목록" 카드가 붙으면 선택한 날의 목록을 거기에 그리고, 그 안의 수정·삭제·완료도 같은 처리기로
-    homeShare.attach = (slot) => { if (!el.isConnected || !slot.isConnected) return; slot.innerHTML = listFrameHtml(); dayEl = slot.querySelector('[data-cal-day]'); slot.onclick = onClick; slot.onchange = onChange; if (!S.loading) dayEl.innerHTML = dayHtml(S, bd, me); };
-    if (homeShare.listSlot && homeShare.listSlot.isConnected) homeShare.attach(homeShare.listSlot);
+  if (widget && !S.embedded) {   // PC 홈과 모바일의 보기 방식 전환
+    const desktopDay = dayEl;
+    const layoutDay = () => {
+      const slot = homeShare.listSlot;
+      if (!el.isConnected || !slot?.isConnected) return;
+      slot.hidden = S.desktop;
+      slot.replaceChildren();
+      if (S.desktop) {
+        root.querySelector('.jh-cal__split').append(desktopDay);
+        dayEl = desktopDay;
+      } else {
+        desktopDay.remove();
+        slot.innerHTML = listFrameHtml();
+        dayEl = slot.querySelector('[data-cal-day]');
+        slot.onclick = onClick;
+        slot.onchange = onChange;
+      }
+      if (!S.loading) dayEl.innerHTML = dayHtml(S, bd, me);
+    };
+    homeShare.attach = layoutDay;
+    layoutDay();
+    const observer = new ResizeObserver(() => {
+      if (!el.isConnected || !el.clientWidth || S.desktop === !isPhone()) return;
+      S.desktop = !isPhone();
+      S.twoWeeks = false;
+      S.weeks = S.desktop ? 0 : 6;
+      layoutDay();
+      S.anchor = S.sel;
+      goMonth(+S.sel.slice(0,4), +S.sel.slice(5,7), S.sel);
+    });
+    observer.observe(el);
   }
   return load(false);
 }
