@@ -1,11 +1,11 @@
-import { sidenavHtml } from '../../shared/sidenav.js?v=20261222a';
-import { canAccessProject } from '../../shared/pjt-access.js?v=20261222a';
-import { financePerm, financeSectionAllowed, financeLanding } from '../../shared/finance-perm.js?v=20261222a';
-import { isEvalUser, isEvalOps, isInterviewUser } from '../../shared/eval-perm.js?v=20261222a';
-import { companyPerm } from '../../shared/company-perm.js?v=20261222a';
-import { hrAccess, hrSectionAllowed, hrLanding } from '../../shared/hr-perm.js?v=20261222a';
-import { planAccess, planSectionAllowed, planLanding } from '../../shared/plan-perm.js?v=20261222a';
-import { isProjectKey } from '../../shared/pjt-key.js?v=20261222a';
+import { sidenavHtml } from '../../shared/sidenav.js?v=20261224t';
+import { canAccessProject } from '../../shared/pjt-access.js?v=20261224t';
+import { financePerm, financeSectionAllowed, financeLanding } from '../../shared/finance-perm.js?v=20261224t';
+import { isEvalUser, isEvalOps, isInterviewUser } from '../../shared/eval-perm.js?v=20261224t';
+import { companyPerm } from '../../shared/company-perm.js?v=20261224t';
+import { hrAccess, hrSectionAllowed, hrLanding } from '../../shared/hr-perm.js?v=20261224t';
+import { planAccess, planSectionAllowed, planLanding } from '../../shared/plan-perm.js?v=20261224t';
+import { isProjectKey } from '../../shared/pjt-key.js?v=20261224t';
 export { isProjectKey };
 /* 옛 모듈 어댑터의 목록과 규칙 — 화면(DOM)·네트워크 없이 시험할 수 있는 순수 함수만 둔다.
  * 옛 모듈이 새 모듈로 바뀌면 여기서 항목을 지우고 modules/index.js 의 새 모듈 목록으로 옮긴다. */
@@ -14,8 +14,8 @@ const isAdmin = (me) => !!(me && me.admin);
 export const LEGACY_DEFS = [
   { id: 'plan', order: 10, title: '영업기획', icon: '🧭', tabbed: true, ownNav: true, url: 'gihoek/', perm: planAccess, sectionPerm: planSectionAllowed, landing: planLanding, nav: [{ key: 'home', label: '기획 홈' }], homeLabel: '영업기획',
     // 사이드바(인사총무와 같은 방식): 새 화면으로 옮긴 구역은 native, 나머지는 구포털 기획 화면(iframe)이 탭 값으로 열린다. 회계 탭은 재무회계로 이관 예정이라 맨 아래에 임시로 둔다.
-    groups: [{ key: 'plan', label: '영업기획', home: { key: 'home', label: '홈', hint: '진행 프로젝트·유효 견적·청구·미수금 요약' }, clusters: [{ label: '프로젝트', keys: ['projects'] }, { label: '월말 마감', keys: ['closing', 'monthly'] }, { label: '영업', keys: ['comp', 'est', 'billing'] }, { label: '기획', keys: ['payout', 'teamlabor', 'partners', 'contracts'] }, { label: '이관 예정', keys: ['acct'] }] }],
-    sections: [{ key: 'home', label: '홈', native: true }, { key: 'projects', label: '프로젝트', native: true }, { key: 'schedule', label: '일정', native: true }, { key: 'closing', label: '월말 마감', native: true }, { key: 'monthly', label: '월간 보고서', native: true }, { key: 'comp', label: '거래처', native: true }, { key: 'est', label: '견적', native: true }, { key: 'billing', label: '청구·수금', native: true }, { key: 'payout', label: '지급·정산', native: true }, { key: 'teamlabor', label: '팀별 노무비', native: true }, { key: 'partners', label: '협력사', native: true }, { key: 'contracts', label: '위탁 계약서', native: true }, { key: 'acct', label: '비용장부 대조', native: true }] },
+    groups: [{ key: 'plan', label: '영업기획', home: { key: 'home', label: '홈', hint: '진행 프로젝트·유효 견적·청구·미수금 요약' }, clusters: [{ label: '프로젝트', keys: ['projects'] }, { label: '월말 마감', keys: ['closing', 'monthly'] }, { label: '영업', keys: ['sales', 'comp', 'est', 'billing'] }, { label: '기획', keys: ['payout', 'teamlabor', 'partners', 'contracts'] }, { label: '이관 예정', keys: ['acct'] }] }],
+    sections: [{ key: 'home', label: '홈', native: true }, { key: 'projects', label: '프로젝트', native: true }, { key: 'schedule', label: '일정', native: true }, { key: 'closing', label: '월말 마감', native: true }, { key: 'monthly', label: '월간 보고서', native: true }, { key: 'sales', label: '영업관리', native: true }, { key: 'comp', label: '도급사', native: true }, { key: 'est', label: '견적', native: true }, { key: 'billing', label: '청구·수금', native: true }, { key: 'payout', label: '지급·정산', native: true }, { key: 'teamlabor', label: '팀별 노무비', native: true }, { key: 'partners', label: '협력사', native: true }, { key: 'contracts', label: '위탁 계약서', native: true }, { key: 'acct', label: '비용장부 대조', native: true }] },
   { id: 'hr', order: 20, title: '인사총무', icon: '👥', tabbed: true, ownNav: true, url: 'hr/', perm: hrAccess, sectionPerm: hrSectionAllowed, landing: hrLanding, nav: [{ key: 'home', label: '인사 홈' }], homeLabel: '인사', groups: [{ key: 'hr', label: '인사', home: { key: 'home', label: '인사 홈', hint: '요약 카드·인사 캘린더·서명/도장 관리. 세부 업무는 아래 메뉴에서 엽니다' }, clusters: [{ label: '채용', keys: ['applicants', 'postings'] }, { label: '입사', keys: ['offers', 'laborc', 'annualc', 'workers'] }, { label: '재직', keys: ['leaves', 'leavepromo', 'attendcal', 'payslips', 'ledger', 'insurance', 'evals', 'interviews', 'salarytable'] }, { label: '변동', keys: ['change'] }, { label: '퇴사', keys: ['resignreqs', 'retire', 'dismissal'] }] }, { key: 'general', label: '총무', keys: ['general'], items: [['home', '개요'], ['lease', '임대'], ['vehicle', '차량'], ['drive', '운행일지'], ['asset', '자산·장비'], ['credit', '외상 장부'], ['renewal', '갱신 일정']] }], sections: [{ key: 'home', label: '인사 홈', native: true }, { key: 'workers', label: '근로자 명부', native: true }, { key: 'leaves', label: '연차 현황', native: true }, { key: 'change', label: '인사 변동', native: true }, { key: 'postings', label: '공고 관리', native: true }, { key: 'applicants', label: '채용 지원자', native: true }, { key: 'offers', label: '연봉 제안서', native: true }, { key: 'annualc', label: '연봉계약서', native: true }, { key: 'laborc', label: '근로계약서', native: true }, { key: 'interviews', label: '근로자 면담', native: true }, { key: 'resignreqs', label: '휴직/퇴직 원서', native: true }, { key: 'retire', label: '퇴직금 정산', native: true }, { key: 'dismissal', label: '해고예고통지서', native: true }, { key: 'hrcal', label: '인사 캘린더', native: true }, { key: 'overtimes', label: '초과근로 현황(출퇴근·초과근로로 이동)', native: true }, { key: 'attendcal', label: '출퇴근·초과근로', native: true }, { key: 'leavepromo', label: '연차사용촉진', native: true }, { key: 'payslips', label: '급여명세서', native: true }, { key: 'ledger', label: '임금대장', native: true }, { key: 'insurance', label: '4대보험 대조', native: true }, { key: 'evals', label: '인사평가', native: true }, { key: 'salarytable', label: '급여테이블', native: true }, { key: 'general', label: '총무', native: true }] },
   { id: 'finance', order: 25, title: '재무회계', icon: '📒', tabbed: true, ownNav: true, perm: financePerm, sectionPerm: financeSectionAllowed, landing: financeLanding, nav: [{ key: 'home', label: '재무회계 홈' }], homeLabel: '재무회계',
     // 사이드바는 인사총무·영업기획과 같은 공용 틀 — 모든 화면이 새 화면(구역)이라 옛 화면(iframe)은 없다
@@ -29,21 +29,21 @@ export const LEGACY_DEFS = [
   { id: 'eval', order: 47, title: '평가', icon: '📝', tabbed: true, ownNav: true, perm: isEvalUser, nav: [{ key: 'mine', label: '내 평가' }], homeLabel: '평가',
     groups: [{ key: 'eval', label: '평가', home: { key: 'mine', label: '내 평가', hint: '나에게 배정된 평가를 폰에서도 작성합니다' }, clusters: [{ label: '평가 운영', perm: isEvalOps, keys: ['cycle', 'adhoc', 'result'] }, { label: '면담', perm: isInterviewUser, keys: ['interview'] }] }],
     sections: [{ key: 'mine', label: '내 평가', native: true }, { key: 'cycle', label: '정기평가', native: true }, { key: 'adhoc', label: '수시평가', native: true }, { key: 'result', label: '평가 결과 통보', native: true }, { key: 'interview', label: '면담 준비·기록', native: true }] },
-  { id: 'pjt', order: 40, mobileTab: { order: 2, label: 'PJT', icon: '🏗️' }, title: 'PJT 관리', icon: '🏗️', tabbed: false, dynamicNav: true, defaultSub: 'home', nativeKeys: ['roster', 'home', 'ended'], nativeSubs: ['home', 'schedule', 'progress', 'attend', 'report', 'monthly', 'settings'], perm: (me) => !!(me && (me.admin || (me.perms && me.perms.pjt) || (Array.isArray(me.pjtKeys) && me.pjtKeys.length > 0))) },   // PJT 권한자·관리자, 또는 어느 프로젝트든 참여자로 지정된 사람
+  { id: 'pjt', order: 40, mobileTab: { order: 2, label: 'PJT', icon: '🏗️' }, title: 'PJT 관리', icon: '🏗️', tabbed: false, dynamicNav: true, defaultSub: 'home', nativeKeys: ['roster', 'home', 'ended'], nativeSubs: ['home', 'schedule', 'attend', 'progress', 'report', 'monthly', 'settings'], perm: (me) => !!(me && (me.admin || (me.perms && me.perms.pjt) || (Array.isArray(me.pjtKeys) && me.pjtKeys.length > 0))) },   // PJT 권한자·관리자, 또는 어느 프로젝트든 참여자로 지정된 사람
   { id: 'myteam', order: 90, title: '내 팀 공수표', icon: '👷', tabbed: false, url: 'team/', nativeKeys: ['main'],
     perm: (me) => !!(me && (me.admin || (Array.isArray(me.teamLeaderIds) && me.teamLeaderIds.length > 0))), nav: [{ key: 'main', label: '내 팀 공수표' }] }
 ];
 export const defById = (id) => LEGACY_DEFS.find((d) => d.id === id) || null;
 
-/** PJT 세부 메뉴: PJT 홈 → 프로젝트(종료되지 않은 것, 등록 순 — 모든 프로젝트가 같은 규칙) → 연명부(관리자) → 종료 PJT.
- *  프로젝트는 위 메뉴에서 고르면 새 화면(프로젝트 홈·일정·공정·출역·공수·공사일보·설정)이 열린다. dyn = { loaded, registry: [{ id, name, … 프로젝트 문서 }] } */
+/** PJT 세부 메뉴: 전체 일정 → 프로젝트(종료되지 않은 것, 등록 순 — 모든 프로젝트가 같은 규칙) → 연명부 → 종료 프로젝트.
+ *  프로젝트는 위 메뉴에서 고르면 새 화면(홈·일정·출역·공수·공정·공사일보·현장 월간 보고서·설정)이 열린다. dyn = { loaded, registry: [{ id, name, … 프로젝트 문서 }] } */
 export function pjtNav(me, dyn) {
   const d = dyn || { registry: [] }; const loading = dyn && dyn.loaded === false;   // 프로젝트 정보를 아직 못 읽었으면 프로젝트 칩은 읽은 뒤에 보여 준다(참여자 지정 확인 전에는 숨김)
-  const items = [{ key: 'home', label: 'PJT 홈', url: '' }];
+  const items = [{ key: 'home', label: '전체 일정', url: '' }];
   const can = (proj) => !dyn || dyn.loaded === undefined ? true : canAccessProject(me, proj);   // dyn 이 없던 옛 호출(시험)은 지금까지처럼 모두 보임
   if (!loading) (d.registry || []).forEach((r) => { if (can(r)) items.push({ key: r.id, label: r.name || 'PJT', url: '' }); });
   if (me && (me.admin || (me.perms && me.perms.pjt)) || !me) items.push({ key: 'roster', label: '근로자 연명부', url: '' });   // 연명부는 PJT 권한자·관리자(프로젝트 참여자 지정만으로는 열리지 않음 — 모든 근로자 정보를 다룬다)
-  items.push({ key: 'ended', label: '종료 PJT', url: '' });
+  items.push({ key: 'ended', label: '종료 프로젝트', url: '' });
   return items;
 }
 export function itemsFor(def, me, dyn) { return def.dynamicNav ? pjtNav(me, dyn) : def.nav; }
@@ -59,20 +59,25 @@ export function resolveItem(def, key, me, dyn) {
 }
 /** 옛 페이지 주소: 기본 폴더 + 항목 주소 + via=portal(임베드 모드) + tab(탭형만) + admin=1(관리자). base 는 LEGACY_BASE 를 해석한 절대 주소 */
 /** 프로젝트 아래의 새 화면 탭(순서대로) — 프로젝트 키는 shared/pjt-key.js 의 규칙(등록 id) */
-export const PJT_SUB_LABELS = { home: '🏠 프로젝트 홈', schedule: '📅 일정 (새)', progress: '📊 공정 (새)', attend: '👷 출역·공수 (새)', report: '📝 공사일보 (새)', monthly: '📄 월간 보고서 (새)', settings: '⚙️ 설정' };
-/** PJT 관리 사이드 내비게이션 구성(순수): PJT 홈 → 프로젝트 목록 → 보는 프로젝트의 화면들 → 근로자 연명부 → 종료 PJT.
+export const PJT_SUB_LABELS = { home: '홈', schedule: '일정', attend: '출역·공수', progress: '공정', report: '공사일보', monthly: '현장 월간 보고서', settings: '설정' };
+/** PJT 관리 사이드 내비게이션 구성(순수): 전체 일정 → 보는 프로젝트의 화면들 → 나머지 프로젝트·종료 프로젝트 → 근로자.
+ *  보는 프로젝트를 위에 두어 프로젝트가 늘어도 자주 쓰는 화면이 밀리지 않는다. "미등록 인원 정리"(roster/_migrate)는 연명부 화면의 버튼·탭으로 열고, 메뉴에는 그 화면을 보는 동안에만 나온다(작업 탭 이름이 연명부와 겹치지 않게).
  *  items = pjtNav 결과, activeKey = 'home' | 프로젝트 id | 'roster' | 'ended', sub = 프로젝트 화면(home·schedule·…) 또는 연명부의 _manday·_migrate. 모든 프로젝트가 같은 모양이다. */
 export function pjtSideConfig(def, items, activeKey, sub, me) {
-  const list = items || []; const enc = encodeURIComponent; const projects = list.filter((i) => isProjectKey(i.key)); const act = projects.find((p) => p.key === activeKey);
-  const plain = (l) => String(l || '').replace(/^[^\p{L}\p{N}]+/u, '').replace(/ \(새\)$/, '');   // 재무회계·인사총무처럼 메뉴 항목은 글자만(앞의 이모지·"(새)" 표기 없음)
-  const sections = [{ title: '현황', items: [{ key: 'home', label: 'PJT 홈', href: '#/pjt/home', hint: '프로젝트 카드·통합 일정' }] }];
-  if (projects.length) sections.push({ title: '프로젝트', items: projects.map((p) => ({ key: 'p/' + p.key, label: p.label, href: '#/pjt/' + enc(p.key) + '/home', active: p.key === activeKey })) });
+  const list = items || []; const enc = encodeURIComponent; const projects = list.filter((i) => isProjectKey(i.key)); const act = projects.find((p) => p.key === activeKey); const others = projects.filter((p) => p !== act);
+  const sections = [{ title: '전체', items: [{ key: 'home', label: '전체 일정', href: '#/pjt/home', hint: '모든 프로젝트의 일정' }] }];
   const subKey = (act && ((def.nativeSubs || []).indexOf(sub) !== -1 ? sub : def.defaultSub || 'home')) || '';
-  if (act) sections.push({ title: act.label, kind: 'project', items: (def.nativeSubs || []).filter((s) => s !== 'settings' || (me && me.admin)).map((s) => ({ key: 's/' + s, label: plain(PJT_SUB_LABELS[s] || s), href: '#/pjt/' + enc(act.key) + '/' + s })) });   // 보는 프로젝트의 화면들(머리글 = 프로젝트 이름)
-  if (list.some((i) => i.key === 'roster')) sections.push({ title: '근로자 연명부', items: [{ key: 'roster', label: '명부', href: '#/pjt/roster' }, { key: 'roster/_manday', label: '월간 공수', href: '#/pjt/roster/_manday' }, { key: 'roster/_migrate', label: '기존 인원 마이그레이션', href: '#/pjt/roster/_migrate' }] });
-  sections.push({ title: '보관', items: [{ key: 'ended', label: '종료 PJT', href: '#/pjt/ended' }] });
+  if (act) sections.push({ title: act.label, kind: 'project', items: (def.nativeSubs || []).filter((s) => s !== 'settings' || (me && me.admin)).map((s) => ({ key: 's/' + s, label: PJT_SUB_LABELS[s] || s, href: '#/pjt/' + enc(act.key) + '/' + s })) });   // 보는 프로젝트의 화면들(머리글 = 프로젝트 이름)
+  sections.push({ title: act && others.length ? '다른 프로젝트' : '프로젝트', items: others.map((p) => ({ key: 'p/' + p.key, label: p.label, href: '#/pjt/' + enc(p.key) + '/home' })).concat([{ key: 'ended', label: '종료 프로젝트', href: '#/pjt/ended' }]) });
+  if (list.some((i) => i.key === 'roster')) sections.push({ title: '근로자', items: [{ key: 'roster', label: '근로자 연명부', href: '#/pjt/roster' }, { key: 'roster/_manday', label: '전체 공수 집계', href: '#/pjt/roster/_manday' }].concat(activeKey === 'roster' && sub === '_migrate' ? [{ key: 'roster/_migrate', label: '미등록 인원 정리', href: '#/pjt/roster/_migrate' }] : []) });
   const current = act ? 's/' + subKey : activeKey === 'roster' ? (sub === '_manday' || sub === '_migrate' ? 'roster/' + sub : 'roster') : activeKey === 'ended' ? 'ended' : 'home';
   return { label: def.title + ' 메뉴', title: (def.icon ? def.icon + ' ' : '') + def.title, current, sections };
+}
+/** PC에서 프로젝트 홈에 합쳐진 화면(대표님 2026-12-24): 일정·공사일보는 홈 달력의 오른쪽에서 보고 쓴다. 옛 주소(#/pjt/<프로젝트>/report/<날짜>)로 들어오면 홈의 같은 날짜·같은 칸으로 연다. 폰은 전처럼 따로 있다.
+ *  segs = 주소의 칸들([프로젝트, 화면, 날짜?]) → 홈의 칸들. 해당이 없으면 null */
+export const HOME_PANELS = ['schedule', 'report'];
+export function homeRoute(segs) {
+  const [k, sub, ...rest] = segs || []; if (!isProjectKey(k) || HOME_PANELS.indexOf(sub) === -1) return null; return [k, 'home'].concat(rest.slice(0, 1), [sub]);
 }
 /** 옛 모듈 틀 안에서 살려 두는 화면의 키(작업 탭 하나). 화면이 아닌 값(문서 번호·날짜·근로자 id)은 넣지 않아 같은 화면이 여러 탭으로 불어나지 않는다.
  *  itemKey = 메뉴 항목(PJT 는 'home'·프로젝트 id·'roster'·'ended'), sub = 프로젝트 아래 화면, rawSub = 주소의 둘째 칸 */

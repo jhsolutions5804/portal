@@ -1,9 +1,9 @@
-import { esc } from '../../core/ui.js?v=20261222a';
-import { pageList, pagerSizeSelect, pageInfo, pagerSync, pagerHtml as sharedPagerHtml } from '../../shared/pager.js?v=20261222a';
-import { TYPE_LABEL, SETTLE_TYPE_LABEL, filterProjects, paginate, pjtSummary, pjtMargin, pjtEstimates, pjtSettlements, estTotal, estTag, settleState, settleAmountForPjt, linkOptions, sortProjects } from './projects.js?v=20261222a';
-import { marginExtra, marginNotes, linkedPjtId, evalSaveError, allocFor } from './margin-link.js?v=20261222a';
-import { budgetCardHtml } from './budget-view.js?v=20261222a';
-import { importFromEstimates } from './budget.js?v=20261222a';
+import { esc } from '../../core/ui.js?v=20261224t';
+import { pageList, pagerSizeSelect, pageInfo, pagerSync, pagerHtml as sharedPagerHtml } from '../../shared/pager.js?v=20261224t';
+import { TYPE_LABEL, SETTLE_TYPE_LABEL, filterProjects, paginate, pjtSummary, pjtMargin, pjtEstimates, pjtSettlements, estTotal, estTag, settleState, settleAmountForPjt, linkOptions, sortProjects } from './projects.js?v=20261224t';
+import { marginExtra, marginNotes, linkedPjtId, evalSaveError, allocFor } from './margin-link.js?v=20261224t';
+import { budgetCardHtml } from './budget-view.js?v=20261224t';
+import { importFromEstimates } from './budget.js?v=20261224t';
 const won = (n) => (Math.round(Number(n) || 0)).toLocaleString('ko-KR');
 const signed = (n) => (n >= 0 ? '+' : '') + won(n);
 const card = (title, body, right) => '<section class="jh-card"><div class="jh-panel__head"><h3>' + esc(title) + '</h3>' + (right || '') + '</div>' + body + '</section>';
@@ -78,18 +78,45 @@ export function marginHtml(p, s, extra) {
   return '<div class="jh-plan__sum jh-plan__sum--3">' + sumCell('목표 마진율', m.target == null ? '미입력' : pct(m.target)) + sumCell('실현 마진율' + (complete ? '' : ' (잠정)'), pct(m.actual)) + sumCell('목표 대비', diff, tone) + '</div>' + costLine + salesLine + openLine + warn + loadErr + unlinkedLine + notes + ctl + '<div class="jh-field__hint">실현 마진율 = (청구 − 프로젝트 원가) ÷ 청구 · 팀 공수 노무비는 지급예정서에 이미 들어 있어 따로 빼지 않습니다 · 목표는 "정보 수정"에서 프로젝트마다 입력합니다. 인사평가(수시평가)의 프로젝트 성과는 이 값을 읽어 점수를 냅니다.</div>';
 }
 /** 프로젝트 상세(허브): 기본정보·요약·견적·청구·지급 */
-export function projectDetailHtml(st) {
+export function projectDetailHtml(st, desktop = null) {
   const p = st.projects.find((x) => x.id === st.sel); if (!p) return '<div class="jh-empty">프로젝트를 찾을 수 없습니다.</div>';
   const s = pjtSummary(p.id, st.estimates, st.settlements); const ests = paginate(pjtEstimates(st.estimates, p.id), st.page.est), inv = paginate(pjtSettlements(st.settlements, p.id, 'invoice'), st.page.inv), pay = paginate(pjtSettlements(st.settlements, p.id, 'payment'), st.page.pay);
-  const info = [['현장명', p.site], ['발주처', p.client], ['시공사', p.contractor], ['협력사', p.partner]].filter((x) => x[1]).map((x) => '<div class="jh-field__hint">' + esc(x[0]) + ': ' + esc(x[1]) + '</div>').join('');
+  const info = [['현장명', p.site], ['발주처', p.client], ['시공사', p.contractor], ['도급사', p.partner]].map((x) => '<div class="jh-field__hint">' + esc(x[0]) + ': ' + esc(x[1] || '—') + '</div>').join('');
   const head = '<div class="jh-plan__pad"><div class="jh-plan__line"><strong class="jh-plan__big">' + esc(p.code || '-') + '</strong>' + chip(TYPE_LABEL[p.type] || '일반(품목)', '') + statusChip(p) + '</div><div>' + esc(p.name || '') + '</div>' + info + '<div class="jh-plan__bar"><span class="jh-plan__line"><button type="button" class="jh-btn" data-variant="secondary" data-pj-act="edit">정보 수정</button><button type="button" class="jh-btn" data-variant="ghost" data-pj-act="del">삭제</button></span></div></div>';
   const mg = st.marginOk !== false;   // 프로젝트 마진(실현 손익·마진율·실행예산)은 관리자·영업기획팀 소속만(4-6-23) — 판정은 shared/plan-perm.js planMarginPerm
-  const sum = '<div class="jh-plan__pad"><div class="jh-plan__sum ' + (mg ? 'jh-plan__sum--5' : 'jh-plan__sum--4') + '">' + sumCell('견적 합계', won(s.est)) + sumCell('청구 누계', won(s.billed)) + sumCell('지급 누계', won(s.paid)) + sumCell('미수금', won(s.due), s.due > 0 ? 'neg' : '') + (mg ? sumCell('실현 손익', signed(s.profit), s.profit >= 0 ? 'pos' : 'neg') : '') + '</div><div class="jh-field__hint">' + (mg ? '실현 손익 = 청구 − 지급 · ' : '') + '미수금 = 청구 − 완결된 청구</div>' + (mg ? marginHtml(p, s, marginExtraOf(st, linkedPjtId(p), p.id)) : '') + '</div>';
+  const totals = '<div class="jh-plan__sum ' + (mg ? 'jh-plan__sum--5' : 'jh-plan__sum--4') + '">' + sumCell('견적 합계', won(s.est)) + sumCell('청구 누계', won(s.billed)) + sumCell('지급 누계', won(s.paid)) + sumCell('미수금', won(s.due), s.due > 0 ? 'neg' : '') + (mg ? sumCell(desktop ? '잠정 손익' : '실현 손익', signed(s.profit), s.profit >= 0 ? 'pos' : 'neg') : '') + '</div>';
+  const sum = '<div class="jh-plan__pad">' + (desktop ? '' : totals) + '<div class="jh-field__hint">' + (mg ? (desktop ? '잠정 손익 = 청구 − 지급예정서 발행액 · ' : '실현 손익 = 청구 − 지급 · ') : '') + '미수금 = 청구 − 완결된 청구</div>' + (mg ? marginHtml(p, s, marginExtraOf(st, linkedPjtId(p), p.id)) : '') + '</div>';
   const estBody = '<div class="jh-plan__pad">' + (ests.items.length ? ests.items.map(estRow).join('') : '<div class="jh-empty">아직 견적이 없습니다.</div>') + pager(ests, 'est') + '</div>';
   const invBody = '<div class="jh-plan__pad">' + (inv.items.length ? inv.items.map((x) => setRow(x, p.id)).join('') : '<div class="jh-empty">아직 청구서가 없습니다.</div>') + pager(inv, 'inv') + '</div>';
   const payBody = '<div class="jh-plan__pad">' + (pay.items.length ? pay.items.map((x) => setRow(x, p.id)).join('') : '<div class="jh-empty">아직 지급예정서가 없습니다.</div>') + pager(pay, 'pay') + '</div>';
   const btn = (label, act) => '<button type="button" class="jh-btn" data-variant="secondary" data-pj-act="' + act + '">' + label + '</button>';
-  return '<div class="jh-plan"><div class="jh-plan__bar"><button type="button" class="jh-btn" data-variant="ghost" data-pj-act="list">← 프로젝트 목록</button></div>' + card('프로젝트', head) + card('요약', sum) + (mg ? card('실행예산 (계획 원가)', budgetCardHtml(st.budget && st.budget[p.id], st.budget && st.budget[p.id] && st.budget[p.id].showImport ? importFromEstimates(st.estimates, p.id) : null)) : '') + '<div class="jh-plan__two">' + card('견적 내역 (' + ests.total + ')', estBody, btn('+ 견적 작성', 'new-est')) + '<div class="jh-plan__col">' + card('청구서 (' + inv.total + ')', invBody, btn('+ 청구서 발행', 'new-inv')) + card('지급예정서 (' + pay.total + ')', payBody, btn('+ 지급예정서 발행', 'new-pay')) + '</div></div></div>';
+  const budget = (mg ? card('실행예산 (계획 원가)', budgetCardHtml(st.budget && st.budget[p.id], st.budget && st.budget[p.id] && st.budget[p.id].showImport ? importFromEstimates(st.estimates, p.id) : null)) : '');
+  const docs = [card('견적 내역 (' + ests.total + ')', estBody, btn('+ 견적 작성', 'new-est')), card('청구서 (' + inv.total + ')', invBody, btn('+ 청구서 발행', 'new-inv')), card('지급예정서 (' + pay.total + ')', payBody, btn('+ 지급예정서 발행', 'new-pay'))];
+  if (desktop) {
+    const labels = mg ? ['문서 현황','손익 분석','실행예산'] : ['문서 현황'];
+    const active = labels[desktop.tab] ? desktop.tab : 0;
+    const tabs = labels.map((label,i)=>`<button type="button" data-pd-tab="${i}" aria-pressed="${active===i}">${label}</button>`).join('');
+    const panels = [docs.join('')];
+    if (mg) panels.push(card('손익 분석',sum),budget);
+    const rail=st.projects.map(x=>`<button type="button" data-pd-id="${esc(x.id)}" data-site="${esc(x.site)}" aria-pressed="${x.id===p.id}">
+      <strong>${esc(x.name||x.site||x.code||'이름 없음')}</strong>
+      <small>${esc(x.code)} · ${x.status==='done'?'종료':'진행 중'}</small></button>`).join('');
+    return `<div class="pd-work"><aside class="pd-rail jh-card" aria-label="프로젝트 목록">
+        <div class="pd-filter"><strong>프로젝트 목록</strong><small>${st.projects.length}개</small>
+        <input type="search" class="jh-input" data-pd-search placeholder="프로젝트 · 현장 검색" aria-label="프로젝트 · 현장 검색"></div>
+        <div class="pd-options">${rail}<p hidden>검색 결과가 없습니다.</p></div></aside>
+      <div class="pd-view" data-pid="${esc(p.id)}">
+      <div class="pd-heading"><div class="jh-plan__line"><h2>${esc(p.name||p.code||'프로젝트')}</h2>${p.name?esc(p.code):''}
+        ${chip(TYPE_LABEL[p.type]||'일반(품목)','')}${statusChip(p)}</div>
+        <div class="jh-plan__line">${btn('전체 목록','list')}${btn('정보 수정','edit')}
+        <details><summary>더보기</summary>${btn('프로젝트 삭제','del')}</details></div>
+        <div class="jh-plan__line">${info}</div></div>
+      ${totals}
+      <div class="pd-tabs">${tabs}<span class="jh-field__hint">견적 내역은 부가세 포함 · 나머지는 공급가액 기준 (원)</span></div>
+      ${panels.map((html,i)=>`<div data-pd-panel="${i}" ${i===active?'':'hidden'}>${html}</div>`).join('')}
+    </div></div>`;
+  }
+  return '<div class="jh-plan"><div class="jh-plan__bar"><button type="button" class="jh-btn" data-variant="ghost" data-pj-act="list">← 프로젝트 목록</button></div>' + card('프로젝트', head) + card('요약', sum) + budget + '<div class="jh-plan__two">' + docs[0] + '<div class="jh-plan__col">' + docs[1] + docs[2] + '</div></div></div>';
 }
 const fld = (label, inner, hint) => '<div class="jh-field"><label class="jh-field__label">' + esc(label) + '</label>' + inner + (hint ? '<div class="jh-field__hint">' + esc(hint) + '</div>' : '') + '</div>';
 const inp = (k, v, ph) => '<input class="jh-input" data-pj-f="' + k + '" value="' + esc(v == null ? '' : v) + '"' + (ph ? ' placeholder="' + esc(ph) + '"' : '') + '>';
@@ -99,7 +126,7 @@ export function projectFormHtml(st) {
   const f = st.form; const edit = !!st.sel;
   const opts = linkOptions(st.registry).map((o) => [o.value, o.label]);
   const body = '<div class="jh-plan__pad">' + fld('PJT 코드', inp('code', f.code, '예: P4 Ph5 (XXX)')) + fld('내용', inp('name', f.name, '예: FCU 183대 설치')) + fld('현장명', inp('site', f.site, '예: 화성 17L / 청주 M15X CUB동'))
-    + '<div class="jh-plan__grid3">' + fld('발주처', inp('client', f.client, '예: 삼성전자')) + fld('시공사', inp('contractor', f.contractor, '예: 삼성중공업')) + fld('협력사', inp('partner', f.partner, '예: 귀뚜라미범양냉방')) + '</div>'
+    + '<div class="jh-plan__grid3">' + fld('발주처', inp('client', f.client, '예: 삼성전자')) + fld('시공사', inp('contractor', f.contractor, '예: 삼성중공업')) + fld('도급사', inp('partner', f.partner, '예: 귀뚜라미범양냉방')) + '</div>'
     + '<div class="jh-plan__grid">' + fld('정산 방식', sel('type', f.type, [['general', '일반 (품목 직접 입력)'], ['fcu', '자동정산 (정산서·공수 연동)']])) + fld('상태', sel('status', f.status, [['run', '진행중'], ['done', '종료']])) + '</div>'
     + (st.marginOk === false ? '' : fld('목표 마진율(%) — 이 프로젝트의 견적 시점 목표', inp('targetMargin', f.targetMargin, '예: 12'), '프로젝트마다 따로 정합니다. 비워 두면 "목표 미입력"이고, 입력하면 프로젝트 요약에 실현 마진율·목표 대비가 나타나며 인사평가(수시평가)의 프로젝트 성과 점수에 참고됩니다.'))
     + fld('연동 PJT (공정·공수 통합, 견적·정산서 연동)', sel('link', f.link, opts), '선택한 PJT의 공정(섹터·진척)과 공수 데이터를 자동정산에 함께 연동합니다. "자동 생성"을 선택하면 저장 시 PJT관리에도 동일한 이름으로 새 항목이 만들어집니다.')

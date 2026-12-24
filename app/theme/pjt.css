@@ -140,7 +140,7 @@
 
 /* 일정: 큰 달력(스크롤해도 고정) + 구포털식 등록 창 */
 @media (min-width: 1000px) {
-  .jh-pjt__splitcal { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); }
+  .jh-pjt__splitcal { grid-template-columns: minmax(0, 1fr) clamp(23rem, 27%, 30rem); }   /* 그날 일정은 좁게, 달력을 크게(대표님 2026-12-24) */
   .jh-pjt__calcol { position: sticky; top: var(--sp-3); align-self: start; }
 }
 .jh-pjt__calc { min-height: var(--u-96); padding: var(--sp-2); } .jh-pjt__calnum { font-size: var(--fs-md); } .jh-pjt__calh { font-size: var(--fs-md); padding: var(--sp-2) 0; }
@@ -237,6 +237,13 @@
 /* 근로자 연명부 — 입력 폼(2단계) */
 .jh-ro__lh { padding: var(--sp-3); border-bottom: var(--u-1) solid var(--c-line); }
 .jh-ro__lh .jh-btn { width: 100%; }
+.jh-ro__lh .jh-btn + .jh-btn { margin-top: var(--sp-2); }
+/* 엑셀 일괄 등록(4-7-102): 버튼 줄·미리보기 표(가로로 넘치면 표 안에서 밀기) */
+.jh-ro__impbar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); padding: var(--sp-2) var(--sp-4); }
+.jh-ro__impbar > span { flex: 1 1 auto; }
+.jh-ro__impwrap { overflow-x: auto; }
+.jh-ro__main .jh-ro__impwrap .jh-ro__t { margin: 0 0 var(--sp-3); width: 100%; min-width: 48rem; }
+.jh-ro__imp tr[data-st="warn"] td { background: var(--c-warn-weak); }
 .jh-ro__newhd { display: flex; }
 .jh-ro__form { display: grid; grid-template-columns: repeat(auto-fit, minmax(var(--u-220), 1fr)); gap: var(--sp-3); padding: var(--sp-3) var(--sp-4); }
 /* 신규 프로젝트 폼: 3칸씩 — 1행 PJT 코드·프로젝트명·현장명 / 2행 거래처(발주처)·시공사·협력사 / 3행 PJT 내용(전체 폭) / 4행 품목·물량·공사 시작일(대표님 2026-10-26) */
@@ -387,12 +394,61 @@
 /* PJT 전체 홈 오른쪽: 달력에서 고른 날짜의 일정 목록 */
 .jh-ov__detailcard { position: sticky; top: var(--sp-3); min-width: 0; }
 .jh-ov__detail { padding: var(--sp-3) var(--sp-4) var(--sp-4); display: grid; gap: var(--sp-2); }
-/* 프로젝트 홈: 왼쪽 월 캘린더 | 오른쪽 고른 날짜의 일정·공사일보·기본정보(요약 카드 없음). 좁은 화면은 위아래 */
-.jh-phome2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(var(--u-320), 26rem); gap: var(--sp-4); align-items: start; }
-.jh-phome2__cal { position: sticky; top: var(--sp-3); min-width: 0; }
-.jh-phome2__cal .jh-pjt__calc { min-height: var(--u-96); }
-.jh-phome2__side { display: grid; gap: var(--sp-4); min-width: 0; align-content: start; }
-@media (max-width: 1099px) { .jh-phome2 { grid-template-columns: minmax(0, 1fr); } .jh-phome2__cal { position: static; } }
+/* 프로젝트 홈(폰): 월 캘린더 → 고른 날짜의 일정·공사일보 → 기본정보를 세로로 */
+.jh-phome2, .jh-phome2__side { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-4); }
+.jh-phome2 .jh-pjt__calc { min-height: var(--u-96); }
+.jh-phome2__info { display: grid; grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); gap: var(--sp-2) var(--sp-3); margin: 0; }
+.jh-phome2__info dd { margin: var(--u-2) 0 0; font-weight: 700; overflow-wrap: anywhere; }
+/* 프로젝트 홈(PC): 틀·카드·달력은 영업기획 홈(.ph-home, plan.css)과 같고, 여기에는 다른 것만 둔다 */
+#hm-body .pp-home { min-height: 30rem; padding-right: 1.25rem; }   /* 오른쪽 여백: 화면 가장자리의 「최근」·「문의·건의」 버튼이 내용을 가리지 않게 */
+:is(.pp-home, .po-home) {
+  & footer { gap: var(--sp-2) var(--sp-5); }
+  & .pp-fact { margin-left: auto; }
+  & .jh-pjt__chip { font-size: .75rem; }
+  & .pp-bar { justify-content: flex-start; flex-wrap: nowrap; }
+  & .pp-bar .jh-segmented { margin-left: auto; flex: none; }
+  & .jh-cal__day { position: relative; }
+  & .jh-cal__day > span { flex-shrink: 0; }
+  & .jh-cal__hol { font-size: var(--fs-xs); text-align: center; color: var(--c-danger); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  & .pp-count { position: absolute; top: var(--u-4); right: var(--u-6); font-size: var(--fs-xs); font-weight: 600; color: var(--c-ink-2); }
+  & .pp-count i { font-style: normal; }
+  @container calembed (max-width: 64rem) { & .pp-count i { display: none; } }   /* 좁은 칸에서는 숫자만(날짜와 겹치지 않게) */
+  & .pp-day { padding: var(--sp-3); gap: var(--sp-2); overflow: hidden; }
+  & .pp-day > .jh-cal__dayhead { flex: none; }
+  & .pp-day > .jh-cal__dayhead .jh-btn { min-height: 2rem; height: 2rem; padding-block: 0; }
+  & .pp-daylist { flex: 1 1 auto; min-height: 0; overflow: auto; scrollbar-width: thin; }
+  & .pp-rep { flex: none; padding-top: var(--sp-3); border-top: var(--u-1) solid var(--c-line); }
+  & .pp-rep > div { display: flex; align-items: center; gap: var(--sp-2); }
+  & .pp-rep .jh-btn { min-height: 2rem; height: 2rem; padding-block: 0; margin-left: auto; font-size: var(--fs-xs); }
+  & .pp-rep p { margin: var(--sp-1) 0 0; font-size: var(--fs-xs); color: var(--c-ink-2); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+}
+/* 전체 일정(PC): 진행 중 프로젝트 | 달력 | 고른 날짜의 일정(좁게) — 화면 높이를 다 쓴다. 자리가 좁으면 왼쪽 한 칸에 프로젝트와 그날 일정을 위아래로 */
+.jh-legacy__native:has(#ov-body .po-home) #ov-body { height: 100%; min-height: 30rem; }
+#ov-body .po-home { height: 100%; min-height: 30rem; padding-right: 1.25rem; grid-template-rows: auto minmax(0, 1fr); }
+.po-home {
+  & .ph-head .po-new { margin-left: auto; min-height: 2.25rem; padding-block: 0; color: var(--c-primary-ink); background: var(--c-primary); }
+  & .ph-calendar .po-grid { grid-template-columns: clamp(13rem, 18%, 20rem) minmax(0, 1fr) clamp(12rem, 15%, 17rem); }
+  & .po-cal { display: contents; }
+  & .po-list, & .po-day { padding: var(--sp-3); gap: var(--sp-2); overflow: hidden; }
+  & .po-rows { flex: 1 1 auto; min-height: 0; overflow: auto; scrollbar-width: thin; }
+  @container calembed (max-width: 80rem) { & .pp-count i { display: none; } }
+  @container calembed (max-width: 60rem) {
+    & .ph-calendar .po-grid { grid-template-columns: 13rem minmax(0, 1fr); grid-template-rows: repeat(2, minmax(0, 1fr)); }
+    & .po-cal > .jh-panel:first-child { grid-area: 1 / 2 / 3 / 3; }
+  }
+}
+.po-list h3 { margin: 0; font-size: var(--fs-md); }
+section.jh-card.po-list:not(.jh-panel) { padding: var(--sp-4); }
+.po-rows { display: grid; gap: var(--sp-2); align-content: start; }
+.po-proj, .po-it { display: grid; gap: var(--u-4); width: 100%; padding: var(--sp-2) var(--sp-3); border: var(--u-1) solid var(--c-line); border-left: var(--u-4) solid var(--pc, var(--c-primary)); border-radius: var(--radius-sm); background: var(--c-surface); color: var(--c-ink); font: inherit; text-align: left; text-decoration: none; cursor: pointer; overflow-wrap: anywhere; }
+.po-proj:hover, .po-it:hover { background: var(--c-primary-weak); }
+.po-proj small, .po-it small, .po-it span { font-size: var(--fs-xs); color: var(--c-ink-2); }
+.po-it small { color: var(--pc); font-weight: 700; }
+.po-bar { display: block; height: var(--u-6); border-radius: var(--u-999); background: var(--c-line); overflow: hidden; }
+.po-bar i { display: block; height: 100%; background: var(--pc); }
+.po-facts { display: flex; flex-wrap: wrap; gap: var(--u-2) var(--sp-3); font-size: var(--fs-xs); color: var(--c-ink-2); }
+.po-facts strong { color: var(--c-ink); }
+@media (max-width: 1099px) { .jh-phome2 { grid-template: none / minmax(0, 1fr); } .jh-phome2 > * { grid-area: auto; } }
 
 /* 일정 2주 달력: 칸이 커서 그날 일정 제목을 보여 준다 */
 .jh-pjt__calc--two { min-height: var(--u-120); align-items: stretch; text-align: left; justify-content: flex-start; }
@@ -400,6 +456,12 @@
 .jh-pjt__calits { display: grid; gap: var(--u-2); min-width: 0; width: 100%; }
 .jh-pjt__calit { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0 var(--u-4); border-left: var(--u-3) solid var(--tc, var(--c-primary)); border-radius: var(--u-2); background: var(--c-bg); font-size: var(--fs-xs); color: var(--c-ink); }
 .jh-pjt__calit b { font-weight: 800; color: var(--tc, var(--c-primary)); }
+.jh-pjt__calit[data-more], .jh-pjt__caln6 { display: none; }
+@media (min-width: 1000px) {   /* PC: 두 줄이 화면 아래까지 차게, 일정 이름은 줄이지 않는다 */
+  .jh-pjt__calc--two { min-height: max(var(--u-120), calc((100dvh - 22.5rem) / 2)); }
+  .jh-pjt__calit, .jh-pjt__calit[data-more] { display: block; white-space: normal; overflow-wrap: anywhere; padding-block: var(--u-2); }
+  .jh-pjt__caln6 { display: inline; } .jh-pjt__caln3 { display: none; }
+}
 /* 공정: 왼쪽 섹터 카드는 좁게(19rem), 오른쪽 체크표는 안쪽 스크롤바 없이 칸을 균등하게(가로 스크롤 없음, 길면 화면이 스크롤) */
 @media (min-width: 1000px) { .jh-pjt__splitprog { grid-template-columns: minmax(0, 19rem) minmax(0, 1fr); } .jh-pjt__splitprog .jh-pjt__pane { position: static; } }
 /* 섹터를 닫아 오른쪽 체크표가 없으면(대표님 2026-10-18: 열기만 되고 닫기가 안 됐음) 카드 목록이 19rem 으로 좁게 남아 오른쪽이 비어 보이므로, 카드를 한 줄에 여러 개 넓게 펼친다 */
@@ -431,7 +493,54 @@
 /* 공정: 스크롤을 내려 체크할 때 왼쪽 섹터 카드가 따라온다(floating) */
 @media (min-width: 1000px) { .jh-pjt__splitprog > .jh-pjt__cards { position: sticky; top: var(--sp-3); align-self: start; max-height: calc(100vh - var(--sp-6)); overflow-y: auto; } }
 /* 출역·공수: 오른쪽 탭은 한 줄(줄바꿈 없음) — 왼쪽 입력 칸을 24rem 으로 줄여 오른쪽을 넓힌다 */
-@media (min-width: 900px) { .jh-pa.jh-pjt { grid-template-columns: minmax(0, 24rem) minmax(0, 1fr); } }
+@media (min-width: 900px) {   /* 달력 | 인원별 입력(대표님 2026-12-24: 입력을 달력 오른쪽으로) */
+  .jh-pa.jh-pjt { grid-template-columns: minmax(0, 1fr) clamp(20rem, 23%, 24rem); }
+  .jh-pa > .jh-pjt__main { grid-column: -2 / -1; grid-row: 2; }
+  .jh-pa > .jh-pjt__side { grid-column: -3 / -2; grid-row: 2; }
+}
+.jh-pa__cards, .jh-pa__back { display: none; }
+@media (min-width: 1200px) {   /* 왼쪽 카드 | 달력 | 인원별 입력 — 화면 높이를 다 쓰고 페이지는 내려가지 않는다 */
+  .jh-legacy__native:has(#pa-body > .jh-pa) #pa-body { height: 100%; min-height: 30rem; }
+  .jh-pa.jh-pjt { height: 100%; min-height: 30rem; padding-right: 1.25rem; grid-template-columns: clamp(15rem, 17%, 19rem) minmax(0, 1fr) clamp(20rem, 23%, 24rem); grid-template-rows: auto minmax(0, 1fr); column-gap: var(--sp-3); align-items: stretch; }
+  .jh-pa .jh-ro__ftabs, .jh-pa .jh-pa__below { display: none; }
+  .jh-pa__back { display: inline-flex; margin-bottom: var(--sp-2); min-height: 2.25rem; padding-block: 0; }
+  .jh-pa__kpi { grid-auto-flow: column; align-items: baseline; gap: var(--sp-2); padding: var(--sp-1) var(--sp-3); }
+  .jh-pa__kpi strong { font-size: var(--fs-lg); }
+  .jh-pa > .jh-pjt__main, .jh-pa > .jh-pjt__side { grid-template-rows: minmax(0, 1fr); align-content: stretch; min-height: 0; }
+  .jh-pa > .jh-pjt__main > .jh-card { display: flex; flex-direction: column; min-height: 0; }
+  .jh-pa > .jh-pjt__main > .jh-card > .jh-pjt__pad { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: var(--sp-3); padding: var(--sp-3); }
+  .jh-pa .jh-panel__head { padding-block: var(--sp-2); }
+  .jh-pa .jh-pjt__list { flex: 1 1 auto; min-height: 0; overflow: auto; align-content: start; scrollbar-width: thin; }
+  .jh-pa .jh-pjt__row { gap: var(--sp-2); padding: var(--sp-1) var(--sp-2); }
+  #pa-panel { min-height: 0; overflow: auto; scrollbar-width: thin; }
+  #pa-panel > .jh-card:has(> .jh-pa__month) { display: flex; flex-direction: column; height: 100%; }
+  #pa-panel .jh-pa__month { flex: 1 1 auto; min-height: 0; padding: var(--sp-3); grid-template-rows: minmax(0, 1fr); }
+  .jh-pa__month .jh-pjt__calgrid { grid-template-rows: auto; grid-auto-rows: minmax(0, 1fr); min-height: 0; }
+  .jh-pa__month .jh-pjt__calc { min-height: 0; overflow: hidden; }
+  .jh-pa__cards { grid-column: 1; grid-row: 2; display: flex; flex-direction: column; gap: var(--sp-3); min-height: 0; overflow: auto; scrollbar-width: thin; }
+}
+.jh-pa__card { flex: none; padding: var(--sp-3); }
+.jh-pa__card[data-card="people"] { flex: 1 0 15rem; min-height: 0; display: flex; flex-direction: column; }
+.jh-pa__card > header { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); margin-bottom: var(--sp-2); }
+.jh-pa__card h3 { margin: 0; font-size: var(--fs-md); }
+.jh-pa__card > header button { border: 0; background: none; color: var(--c-primary); font: inherit; font-size: var(--fs-sm); font-weight: 600; cursor: pointer; white-space: nowrap; }
+.jh-pa__card > header button[aria-pressed="true"] { text-decoration: underline; }
+.jh-pa__card p { margin: 0; font-size: var(--fs-sm); }
+.jh-pa__cardlist { flex: 1 1 auto; min-height: 0; overflow: auto; scrollbar-width: thin; }
+.jh-pa__cardlist table { border-collapse: separate; border-spacing: 0; margin: 0; }
+.jh-pa__cardlist :is(th, td) { border-width: 0 0 var(--u-1); padding: var(--sp-1) var(--sp-2); font-size: var(--fs-sm); }
+.jh-pa__cardlist th { position: sticky; top: 0; white-space: nowrap; }
+.jh-pa__cardlist tbody tr:last-child td { position: sticky; bottom: 0; background: var(--c-bg); }
+.jh-pa__lines { display: grid; gap: var(--u-4); font-size: var(--fs-sm); }
+.jh-pa__lines > div { display: flex; justify-content: space-between; }
+.jh-pa__lines > div:last-child { padding-top: var(--u-4); border-top: var(--u-1) solid var(--c-line); }
+.jh-pa__week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); text-align: center; }
+.jh-pa__week > div { display: grid; gap: var(--u-2); padding: var(--u-4) 0; border-radius: var(--radius-sm); }
+.jh-pa__week span { font-size: var(--fs-xs); color: var(--c-ink-2); white-space: nowrap; }
+.jh-pa__week strong { font-size: var(--fs-sm); }
+.jh-pa__week [data-off="red"] span { color: var(--c-danger); }
+.jh-pa__week [data-off="sat"] span { color: var(--c-primary); }
+.jh-pa__week [data-cur="true"] { background: var(--c-primary-weak); }
 /* 출역·공수의 탭 줄: 한 줄은 유지하되 폭이 좁아 탭이 안 들어가면 가로로 밀어서 볼 수 있게(전에는 overflow:hidden 이라 맨 끝의 "명단 관리" 등이 잘려서 눌러 볼 수 없었다) */
 .jh-pa .jh-ro__ftabs { flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
 .jh-pa .jh-ro__ftabs::-webkit-scrollbar { display: none; }
@@ -546,3 +655,241 @@
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .jh-pjt__doc { background: #e3e7ed; } }
 :root[data-theme="dark"] .jh-pjt__doc { background: #e3e7ed; }
 @media print { .jh-pjt__doc { background: #fff !important; } }
+/* 공정(PC): 섹터 목록과 체크표가 따로 내려간다(대표님 2026-12-24 "찾으러 내려가기 불편") — 화면 높이 안에서 위쪽 정보·단계 이름 줄·합계 줄은 고정 */
+.jh-pg__top { display: grid; gap: var(--sp-3); }
+@media (min-width: 1000px) {
+  .jh-pg__top { display: flex; align-items: center; gap: var(--sp-4); }
+  .jh-pg__top > .jh-pjt__proj { flex: none; } .jh-pg__top > .jh-pjt__bar { flex: 1 1 auto; }
+  .jh-pg__sum > .jh-card { display: flex; align-items: center; }
+  .jh-pg__sum .jh-panel__head { flex: none; border: 0; padding-block: 0; }
+  .jh-pg__sum .jh-pjt__pad { flex: 1 1 auto; padding-block: var(--sp-2); }
+  .jh-legacy__native:has(#pg-body .jh-pjt__pane) #pg-body { height: 100%; min-height: 32rem; }
+  #pg-body .jh-pjt--prog:has(.jh-pjt__pane) { height: 100%; padding-right: 1.25rem; }
+  #pg-body .jh-pjt__mainwide:has(.jh-pjt__pane) { display: flex; flex-direction: column; height: 100%; }
+  #pg-body .jh-pjt__mainwide:has(.jh-pjt__pane) > * { flex: none; }
+  #pg-body .jh-pjt__mainwide > .jh-pjt__splitprog:has(> .jh-pjt__pane) { flex: 1 1 0; min-height: 18rem; grid-template-rows: minmax(0, 1fr); align-items: stretch; }
+  #pg-body .jh-pjt__splitprog:has(> .jh-pjt__pane) > .jh-pjt__cards { position: static; max-height: none; min-height: 0; align-self: stretch; overflow-y: auto; scrollbar-width: thin; }
+  #pg-body .jh-pjt__pane, #pg-body .jh-pjt__pane > .jh-card { display: flex; flex-direction: column; min-height: 0; }
+  #pg-body .jh-pjt__pane > .jh-card { flex: 1 1 0; }
+  #pg-body .jh-pjt__pane .jh-panel__head { flex: none; padding-block: var(--sp-2); }
+  #pg-body .jh-pjt__pane .jh-pjt__panebody { flex: 1 1 0; min-height: 0; overflow: auto; padding: 0; scrollbar-width: thin; }
+  #pg-body .jh-pjt__pane .jh-pjt__ctable { border-collapse: separate; border-spacing: 0; }
+  #pg-body .jh-pjt__pane .jh-pjt__ctable thead th { position: sticky; top: 0; z-index: 1; }
+  #pg-body .jh-pjt__pane .jh-pjt__sumrow td { position: sticky; bottom: 0; }
+  #pg-body .jh-pjt__splitprog > .jh-pjt__cards::-webkit-scrollbar { display: block; width: var(--u-8); }
+}
+/* 프로젝트 화면의 공통 모양(PC) = 프로젝트 홈: 제목은 검은 글씨 한 줄, 버튼은 낮게, 달력은 이어진 칸(대표님 2026-12-24 "홈하고 디자인 통일") */
+@media (min-width: 1200px) {
+  :is(#pa-body, #pg-body, #mr-body, #se-body) {
+    & .jh-pw__em { display: none; }
+    & .jh-pjt__projlabel { font-size: 1.125rem; color: var(--c-ink); }
+    & :is(.jh-pa__top, .jh-pg__top, .jh-pjt__mrbar) :is(.jh-btn, .jh-input, .jh-select) { min-height: 2.25rem; height: 2.25rem; padding-block: 0; font-size: var(--fs-sm); }
+    & .jh-pjt__bulk :is(.jh-btn, .jh-input) { min-height: 2.25rem; height: 2.25rem; padding-block: 0; font-size: var(--fs-sm); }
+    & .jh-panel__head { padding-inline: var(--sp-3); border-bottom: 0; }
+    & .jh-panel__head h3 { font-size: var(--fs-md); }
+    & .jh-panel__head .jh-btn { min-height: 2rem; height: 2rem; padding-block: 0; }
+  }
+  #pa-panel .jh-pa__month { padding-top: 0; }
+  .jh-pa__month .jh-pjt__calgrid { gap: var(--u-1); padding: var(--u-1); background: var(--c-line); }
+  .jh-pa__month .jh-pjt__calh { background: var(--c-bg); padding: var(--sp-1); font-size: var(--fs-sm); }
+  .jh-pa__month .jh-pjt__calc, .jh-pa__month .jh-pjt__calc[data-empty="1"] { border: 0; border-radius: 0; background: var(--c-surface); }
+  .jh-pa__month .jh-pjt__calc[data-empty="1"] { background: var(--c-bg); }
+  .jh-pa__month .jh-pjt__calc[data-sel="true"] { background: var(--c-primary-weak); box-shadow: inset 0 0 0 var(--u-2) var(--c-primary); }
+  .jh-pa__month .jh-pa__calc { flex-flow: row wrap; justify-content: center; align-content: flex-start; align-items: baseline; gap: 0 var(--sp-2); padding: var(--sp-1); }
+  .jh-pa__month .jh-pjt__calnum { flex: 0 0 100%; }
+}
+/* 노트북 폭에서도 이름이 꺾이지 않고 한 화면에 더 많은 줄이 보이게(출역·공수 입력 줄, 공정 체크표) */
+@media (min-width: 1200px) {
+  .jh-pa .jh-pjt__row { gap: var(--sp-1); }
+  .jh-pa .jh-pjt__name { flex-wrap: nowrap; white-space: nowrap; overflow: hidden; }
+  .jh-pa .jh-pjt__name > strong { overflow: hidden; text-overflow: ellipsis; }
+  .jh-pa .jh-pjt__row .jh-pjt__tog { width: 2.25rem; height: 2.25rem; min-height: 0; flex: none; }
+  .jh-pa .jh-pjt__row :is(.jh-btn, .jh-input) { min-height: 2.25rem; height: 2.25rem; padding: 0 var(--sp-2); flex: none; }
+  .jh-pa .jh-pjt__row .jh-input { width: 3.5rem; }
+  .jh-pa .jh-pjt__bulk { flex-wrap: nowrap; } .jh-pa .jh-pjt__bulk .jh-btn { padding-inline: var(--sp-2); white-space: nowrap; } .jh-pa .jh-pjt__bulkmd { flex-wrap: nowrap; } .jh-pa .jh-pjt__bulkmd .jh-input { width: 4rem; }
+  #pg-body .jh-pjt__pane .jh-pjt__ctable :is(th, td) { border-width: 0 var(--u-1) var(--u-1) 0; }
+  #pg-body .jh-pjt__pane .jh-pjt__ctable :is(th, td):first-child { border-left-width: var(--u-1); }
+  #pg-body .jh-pjt__pane .jh-pjt__ctable thead th { border-top-width: var(--u-1); }
+  #pg-body .jh-pjt__pane .jh-pjt__sumrow td { border-top-width: var(--u-1); }
+  #pg-body .jh-pjt__pane .jh-pjt__itname { padding-inline: var(--sp-2); }
+  #pg-body .jh-pjt__pane .jh-pjt__itname > div { display: inline; } #pg-body .jh-pjt__pane .jh-pjt__itname > div + div { margin-left: var(--sp-2); }
+  #pg-body .jh-pjt__pane .jh-pjt__ck { height: 2rem; }
+  #pg-body .jh-pjt__cards .jh-pjt__ghead { padding-block: var(--sp-2) 0; } #pg-body .jh-pjt__cards .jh-pjt__group { gap: var(--sp-1); }
+}
+@media (min-width: 1200px) and (max-height: 760px) { .jh-pa .jh-pjt__main .jh-pjt__list ~ .jh-field__hint { display: none; } }
+/* 프로젝트 홈(PC) 달력의 오른쪽 칸: 그날 일정(등록·수정) + 공사일보(대표님 2026-12-24 "공사일보를 일정하고 합칠 수는 없나") — 일보를 열면 칸이 넓어진다 */
+.pp-slot { container: ppslot / inline-size; flex: 1 1 0; min-height: 0; min-width: 0; display: flex; flex-direction: column; }
+.pp-slot > #sc-body, .pp-slot > #rp-body { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; gap: var(--sp-2); }
+.pp-home .ph-calendar .jh-cal-embed__grid { grid-template-columns: minmax(0, 1fr) clamp(17rem, 25%, 25rem); }
+.pp-home[data-side="report"] .ph-calendar .jh-cal-embed__grid { grid-template-columns: minmax(0, 1fr) clamp(26rem, 52%, 60rem); }
+.pp-mark { position: absolute; top: var(--u-4); left: var(--u-6); display: inline-flex; padding: 0 var(--u-6); border-radius: var(--u-999); background: color-mix(in srgb, var(--c-ok, #16a34a) 14%, transparent); color: var(--c-ok, #16a34a); font-size: var(--fs-xs); font-weight: 700; line-height: 1.5; }
+.pp-mark i { font-style: normal; }
+@container calembed (max-width: 80rem) { .pp-mark { padding: 0; width: var(--u-8); height: var(--u-8); top: var(--u-8); background: var(--c-ok, #16a34a); } .pp-mark i { display: none; } }
+button.ph-entry { width: 100%; border-width: 0 0 var(--u-1); background: transparent; font: inherit; text-align: left; cursor: pointer; }
+.pp-day {
+  & .jh-cal__dayhead { flex: none; }
+  & .jh-cal__dayhead .jh-btn { min-height: 2rem; height: 2rem; padding-block: 0; }
+  & .jh-pjt__srow { flex-wrap: wrap; } & .jh-pjt__sbody { flex: 1 1 9rem; }
+  & .jh-pjt__sact { margin-left: auto; } & .jh-pjt__sact .jh-btn { min-height: 1.75rem; height: 1.75rem; padding: 0 var(--sp-2); font-size: var(--fs-xs); }
+  & .pp-slot .jh-card { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; border: 0; border-radius: 0; box-shadow: none; }
+  & .pp-slot .jh-panel__head { display: flex; flex: none; padding: 0 0 var(--sp-2); border: 0; }
+  & .pp-slot .jh-panel__head h3 { font-size: var(--fs-md); }
+  & .pp-slot .jh-panel__head .jh-btn { min-height: 2rem; height: 2rem; padding-block: 0; }
+  & .pp-slot .jh-pjt__pad { flex: 1 1 0; min-height: 0; overflow: auto; scrollbar-width: thin; padding: 0 var(--sp-1) 0 0; gap: var(--sp-3); align-content: start; }
+  & .pp-slot .jh-pjt__pad :is(.jh-input, .jh-select):not(textarea) { min-height: 2.25rem; height: 2.25rem; padding-block: 0; }
+  & .pp-slot .jh-pjt__pad .jh-btn { min-height: 2.25rem; padding-block: 0; }
+  & .jh-pjt__sform:not(.jh-pjt__rpt) .jh-pjt__fsave { position: sticky; bottom: 0; }
+  & .jh-pjt__sform:not(.jh-pjt__rpt) .jh-pjt__f3 { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr) minmax(0, 1fr); gap: var(--sp-1); }
+  & .jh-pjt__sform:not(.jh-pjt__rpt) .jh-pjt__f3 > * { padding-inline: var(--sp-1); }
+  & .jh-pjt__sform:not(.jh-pjt__rpt) .jh-pjt__pad { gap: var(--sp-2); }
+  & .jh-pjt__sform:not(.jh-pjt__rpt) .jh-field__hint { font-size: var(--fs-xs); line-height: 1.35; } & .jh-pjt__sform:not(.jh-pjt__rpt) .jh-field__hint:empty { display: none; }
+  & .jh-pjt__sform:not(.jh-pjt__rpt) label:has(> input[type="checkbox"]) { min-height: 2.25rem; padding-block: 0; }
+  & .jh-pjt__sform:not(.jh-pjt__rpt) .jh-field__hint { letter-spacing: -.04em; }
+  & .jh-pjt__sform:not(.jh-pjt__rpt) .jh-pjt__cat { min-height: 1.6rem; padding: 0 var(--sp-2); }
+  & .jh-pjt__cats { gap: var(--sp-1); }
+}
+.pp-repbar { flex: none; display: flex; align-items: center; gap: var(--sp-3); padding-bottom: var(--sp-2); border-bottom: var(--u-1) solid var(--c-line); }
+.pp-repbar .jh-btn { flex: none; min-height: 2rem; height: 2rem; padding-block: 0; font-size: var(--fs-sm); }
+.pp-repbar span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-sm); color: var(--c-ink-2); }
+.pp-day--rep {
+  & .jh-pjt__sform .jh-pjt__pad { display: grid; grid-template-columns: minmax(0, 1fr); }
+  & .jh-pjt__flabel .jh-field__hint { display: none; }
+  & textarea { min-height: 3.5rem; }
+  & .jh-pjt__sform .jh-pjt__pad > .jh-pjt__bar:last-child { position: sticky; bottom: 0; z-index: 1; padding-block: var(--sp-2) 0; background: var(--c-surface); border-top: var(--u-1) solid var(--c-line); }
+  & [data-fr="work"] { position: relative; } & [data-fr="work"] > .jh-pjt__bar { position: absolute; top: 0; right: 0; } & [data-fr="work"] > .jh-pjt__bar .jh-btn { min-height: 1.6rem !important; height: 1.6rem; padding-inline: var(--sp-2); font-size: var(--fs-xs); } & [data-fr="work"] > .jh-pjt__flabel { min-height: 1.6rem; }
+  & .jh-pjt__paper { border: 0; box-shadow: none; padding: var(--sp-3); }
+  & .jh-pjt__frow { align-content: start; }
+  & [data-fr="men"] { position: relative; } & [data-fr="men"] > .jh-pjt__flabel { min-height: 1.6rem; } & [data-fr="men"] > .jh-pjt__bar { gap: var(--sp-1) var(--sp-2); }
+  & [data-fr="men"] [data-rp-hc] { width: 2.25rem; padding-inline: 0; border-color: var(--c-line); } & [data-fr="men"] .jh-pjt__mdin { width: 4.5rem; }
+  & [data-fr="men"] [data-rp-act="att"] { position: absolute; top: 0; right: 0; min-height: 1.6rem !important; height: 1.6rem; padding-inline: var(--sp-2); border-color: var(--c-line); font-size: var(--fs-xs); } & [data-fr="equip"] > .jh-pjt__flabel { min-height: 1.6rem; }
+  & .jh-pjt__timerow { flex-wrap: nowrap; gap: var(--sp-2); } & .jh-pjt__timerow .jh-pjt__shiftsel { flex: 1 1 8rem; min-width: 0; } & .jh-pjt__timerow .jh-plan__line { flex: none; gap: var(--u-4); } & .jh-pjt__timerow .jh-pjt__tsel { width: 4.4rem; padding-inline: var(--sp-2) var(--u-4); }
+  & textarea { padding-block: var(--sp-2); }
+  & [data-fr="equip"] > .jh-pjt__bar > .jh-plan__line { display: flex; flex: 1 1 auto; flex-wrap: nowrap; } & [data-fr="equip"] > .jh-pjt__bar .jh-input { flex: 1 1 auto; min-width: 0; } & [data-fr="equip"] > .jh-pjt__bar .jh-btn { flex: none; }
+  & .jh-pjt__eqrow { gap: var(--sp-1) var(--sp-2); } & .jh-pjt__eqpick .jh-pjt__eqno { width: 9rem; }
+  @container ppslot (min-width: 30rem) {
+    & .jh-pjt__sform .jh-pjt__pad { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: auto minmax(6.5rem, 1.6fr) minmax(5rem, 1fr) auto auto; gap: var(--sp-2) var(--sp-3); align-content: stretch; }
+    & .jh-pjt__sform .jh-pjt__pad > * { grid-column: 1 / -1; }
+    & [data-fr="who"] { grid-column: 1 !important; } & [data-fr="time"] { grid-column: 2 / -1 !important; }
+    & [data-fr="next"] { grid-row: 3; grid-column: 1 / 3 !important; } & [data-fr="note"] { grid-row: 3; grid-column: 3 / 5 !important; }
+    & [data-fr="men"] { grid-row: 4; grid-column: 1 / 3 !important; } & [data-fr="equip"] { grid-row: 4; grid-column: 3 / 5 !important; }
+    & :is([data-fr="work"], [data-fr="next"], [data-fr="note"]) { grid-template-rows: auto minmax(0, 1fr); align-content: stretch; } & textarea { height: 100%; min-height: 0; resize: none; }
+  }
+}
+.pp-day:has(.pp-slot .jh-pjt__sform) > .pp-rep { display: none; }   /* 일정을 등록·수정하는 동안에는 일보 줄을 접어 입력칸을 넓힌다 */
+.pp-home[data-side="report"] .pp-count i { display: none; }
+@container calembed (max-width: 100rem) { .pp-home[data-side="report"] .pp-mark { padding: 0; width: var(--u-8); height: var(--u-8); top: var(--u-8); background: var(--c-ok, #16a34a); } .pp-home[data-side="report"] .pp-mark i { display: none; } }
+@container calembed (max-width: 72rem) { .pp-home[data-side="report"] .pp-count { display: none; } #jh-main .pp-home[data-side="report"] .jh-cal__title { font-size: var(--fs-md); min-width: 0; margin-inline: 0; } .pp-home[data-side="report"] .jh-cal__bar { gap: var(--u-4); } .pp-home[data-side="report"] .jh-cal__bar button { padding-inline: var(--sp-2); } }
+.pp-home .jh-cal__bar .jh-btn, .pp-home .ph-calendar .jh-btn { white-space: nowrap; flex: none; }
+/* 일보를 쓰거나 일정을 등록·수정하는 동안에는 요약 카드와 기본정보를 접어 입력칸이 한 화면에 들어오게 한다(아주 큰 화면은 그대로) */
+@media (max-height: 1100px) { .ph-home.pp-home:is([data-side="report"], :has(.pp-day:not(.pp-side) .jh-pjt__sform)) { grid-template-rows: auto minmax(0, 1fr); } .pp-home:is([data-side="report"], :has(.pp-day:not(.pp-side) .jh-pjt__sform)) > :is(.jh-plan__kpis, footer) { display: none; } }
+/* PC에서는 일정·공사일보가 프로젝트 홈에 합쳐져 있으므로 옆 메뉴에도 두지 않는다(폰 메뉴에는 그대로) */
+@media (min-width: 900px) { :is(.jh-legacy[data-legacy-mod="pjt"] .jh-sidenav, .jh-trial-panel) a[href^="#/pjt/"]:is([href$="/schedule"], [href$="/report"]) { display: none; } }
+@media (max-height: 800px) { @container ppslot (min-width: 30rem) { .pp-day--rep .jh-pjt__sform .jh-pjt__pad { grid-template-rows: auto minmax(5rem, 1.6fr) minmax(4.25rem, 1fr) auto auto !important; } } }
+/* 현장 월간 보고서·설정(PC)도 프로젝트 홈의 모양·촘촘함으로 */
+@media (min-width: 1200px) {
+  :is(#mr-body, #se-body) > .jh-pjt { padding-right: 1.25rem; gap: var(--sp-3); }
+  #mr-body .jh-pjt__mrbar { position: static; padding: var(--sp-2) var(--sp-3); border: var(--u-1) solid var(--c-line); border-radius: var(--radius); }
+  :is(#se-body, #mr-body) .jh-pjt__pad { padding: 0 var(--sp-3) var(--sp-3); gap: var(--sp-2); }
+  #se-body .jh-pjt__pad :is(.jh-input, .jh-select, .jh-btn) { min-height: 2.25rem; height: 2.25rem; padding-block: 0; }
+  #se-body .jh-pjt__pad > .jh-btn { justify-self: end; width: auto; }
+}
+/* 넓은 화면(본문 칸 1200px 이상): [요약 카드 / 달력 | 그날 일정 / 기본정보] | 공사일보 — 일보는 오른쪽 끝에 위아래로 길게, 날짜를 누르면 일정과 일보가 함께 바뀐다 */
+.ph-home.pp-home[data-tri] {
+  grid-template-columns: minmax(0, 1fr) clamp(32rem, 34%, 48rem);
+  & > .ph-head { grid-column: 1 / -1; } & > :is(.jh-plan__kpis, .ph-work, footer) { grid-column: 1; min-width: 0; }
+  & > .pp-side { grid-column: 2; grid-row: 2 / -1; display: flex; flex-direction: column; min-height: 0; min-width: 0; overflow: hidden; }
+  & .ph-calendar .jh-cal-embed__grid { grid-template-columns: minmax(0, 1fr) clamp(14.5rem, 36%, 30rem); }
+  & .ph-calendar .jh-cal-embed__grid:has(.jh-pjt__sform) { grid-template-columns: minmax(0, 1fr) clamp(20.5rem, 36%, 30rem); }
+  & .jh-plan__kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  & .ph-entry[aria-current] { background: var(--c-primary-weak); }
+  & .pp-side .jh-panel__head { display: flex; }
+  & footer { justify-content: space-between; } & .pp-fact { margin-left: 0; }
+  & .jh-cal__bar { gap: var(--u-4); } & .jh-cal__bar button { padding-inline: var(--sp-2); }
+  & .pp-count i { display: none; }
+  @container calembed (max-width: 72rem) { & .pp-mark { padding: 0; width: var(--u-8); height: var(--u-8); top: var(--u-8); background: var(--c-ok, #16a34a); } & .pp-mark i { display: none; } }
+  @container calembed (max-width: 46rem) { & .pp-count { display: none; } & .jh-cal__title { font-size: var(--fs-md); min-width: 0; margin-inline: 0; } }
+}
+@media (max-height: 1100px) { .ph-home.pp-home[data-tri]:has(.pp-day:not(.pp-side) .jh-pjt__sform) > .pp-side { grid-row: 2; } }
+.pp-day--rep { @container ppslot (max-width: 44rem) { & .jh-pjt__timerow .jh-pjt__shiftsel { flex-basis: 5.5rem; padding-inline: var(--sp-2) var(--u-4); } & .jh-pjt__timerow .jh-pjt__tsel { width: 3.7rem; padding-inline: var(--u-6) 0; } & .jh-pjt__timerow { gap: var(--u-4); } & .jh-pjt__timerow .jh-plan__line { flex-wrap: nowrap; } } }
+.pp-day--rep [data-fr="time"] { grid-template-columns: minmax(0, 1fr); min-width: 0; & > * { min-width: 0; } }
+/* 낮은 화면(노트북): 기본정보는 「공사 기간」 카드에서 볼 수 있으므로 접어 달력을 넓히고, 월간 달력의 일정은 글자 대신 색 막대로(글자가 반만 보이지 않게) */
+@media (max-height: 800px) {
+  .ph-home.pp-home[data-tri] {
+    grid-template-rows: auto auto minmax(0, 1fr);
+    & > footer { display: none; }
+    & .jh-cal__grid:not([data-rows="2"]) .jh-cal__ev { flex: none; height: var(--u-4); min-height: 0; margin-top: var(--u-2); padding: 0; border-left-width: 1.5rem; font-size: 0; line-height: 0; background: transparent; }
+    & .jh-cal__grid:not([data-rows="2"]) .jh-cal__day { gap: 0; overflow: hidden; }
+  }
+}
+.pp-day--rep { @container ppslot (min-width: 30rem) and (max-width: 44rem) {
+  & [data-fr="men"] > .jh-pjt__bar { flex-wrap: nowrap; gap: var(--u-6); } & [data-fr="men"] .jh-plan__line { flex-wrap: nowrap; flex: none; gap: var(--u-4); white-space: nowrap; }
+  & [data-fr="men"] [data-rp-hc] { width: 1.75rem; } & [data-fr="men"] .jh-pjt__mdin { width: 3.1rem; padding-inline: 0; } & [data-fr="men"] .jh-field__hint:first-child { display: none; }
+  & [data-fr="men"] [data-rp-act="att"] { max-width: 9.5rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+} }
+.pp-home:not([data-tri]):not([data-side="report"]) .ph-calendar .jh-cal-embed__grid:has(.jh-pjt__sform) { grid-template-columns: minmax(0, 1fr) clamp(22rem, 25%, 25rem); }
+@media (max-height: 800px) { @container ppslot (min-width: 30rem) { .pp-side.pp-day--rep .jh-pjt__sform .jh-pjt__pad { grid-template-rows: auto minmax(4.6rem, 1.6fr) minmax(4rem, 1fr) auto auto !important; } } }
+.pp-day:not(.pp-side) { @container ppslot (max-width: 25rem) { & .jh-pjt__sform:not(.jh-pjt__rpt) .jh-pjt__pad { gap: var(--u-6); } } }
+/* 넓은 화면: 「일보 목록」은 공사일보 칸에, 요약 카드의 목록은 일정 칸에 연다(달력은 늘 그대로) */
+.ph-home.pp-home[data-tri] {
+  & > .pp-replist { grid-column: 2; grid-row: 2 / -1; min-height: 0; min-width: 0; overflow: hidden; }
+  & .pp-replist .ph-queues { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) fit-content(40%); }
+  & .pp-replist .ph-box { overflow: hidden; min-height: 0; } & .pp-replist .ph-box header { flex: none; padding: var(--sp-3) var(--sp-4); } & .pp-replist .ph-list { flex: 1 1 auto; } & .pp-replist .jh-empty { margin: 0; padding: var(--sp-3); }
+  & .pp-open { padding: 0; min-height: 0; display: flex; flex-direction: column; }
+  & .pp-open > .jh-card { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; } & .pp-open .jh-panel__head { display: flex; flex: none; padding: var(--sp-3); } & .pp-open .jh-panel__head .jh-btn { min-height: 2rem; height: 2rem; padding-block: 0; } & .pp-open .jh-plan__pad { flex: 1 1 0; min-height: 0; align-content: start; padding: var(--sp-3); overflow: auto; scrollbar-width: thin; }
+}
+/* 공사일보 문서(보기·미리보기·인쇄 공통). 종이이므로 어느 테마에서도 흰 바탕에 로고의 파란색을 쓴다 */
+.jh-rdoc { container: rdoc / inline-size; color: #1a2433; font-size: .875rem; line-height: 1.55; print-color-adjust: exact; -webkit-print-color-adjust: exact;
+  & h2, & h3, & p { margin: 0; }
+  & .jh-rdoc__sheet { display: grid; gap: .9rem; }
+  & .jh-rdoc__head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-bottom: .7rem; border-bottom: .15rem solid #1b5ea4; }
+  & .jh-rdoc__logo { display: block; height: 3.4rem; width: auto; flex: none; }
+  & .jh-rdoc__head > div { text-align: right; white-space: nowrap; }
+  & .jh-rdoc__head h2 { font-size: 1.45rem; font-weight: 800; line-height: 1.25; color: #12315c; }
+  & .jh-rdoc__head p { font-size: .9rem; font-weight: 600; color: #4a5a70; }
+  & .jh-rdoc__facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-top: 1px solid #c9d4e3; border-left: 1px solid #c9d4e3; }
+  & .jh-rdoc__facts > div { display: grid; grid-template-columns: 7rem minmax(0, 1fr); border-right: 1px solid #c9d4e3; border-bottom: 1px solid #c9d4e3; }
+  & .jh-rdoc__facts > div:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  & .jh-rdoc__facts span { padding: .45rem .6rem; background: #eef3fa; color: #38506f; font-size: .8rem; font-weight: 700; white-space: nowrap; display: flex; align-items: center; }
+  & .jh-rdoc__facts strong { padding: .45rem .6rem; font-weight: 600; overflow-wrap: anywhere; align-self: center; }
+  & .jh-rdoc__box { border: 1px solid #c9d4e3; min-width: 0; }
+  & .jh-rdoc__box h3 { padding: .4rem .7rem; background: #eef3fa; border-bottom: 1px solid #c9d4e3; border-left: .25rem solid #1b5ea4; color: #12315c; font-size: .875rem; font-weight: 700; break-after: avoid; }
+  & .jh-rdoc__text { padding: .7rem .8rem; min-height: 5rem; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.7; }
+  & [data-k="work"] .jh-rdoc__text { min-height: 9rem; }
+  & .jh-rdoc__pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .9rem; }
+  & .jh-rdoc__foot { font-size: .78rem; color: #5a6a80; text-align: right; }
+  @container rdoc (max-width: 40rem) { & .jh-rdoc__facts > div { grid-template-columns: 5.2rem minmax(0, 1fr); } & .jh-rdoc__facts span { padding-inline: .45rem; font-size: .75rem; white-space: normal; word-break: keep-all; line-height: 1.3; } & .jh-rdoc__facts strong { padding-inline: .5rem; font-size: .8125rem; letter-spacing: -.02em; } & .jh-rdoc__logo { height: 2.7rem; } & .jh-rdoc__head h2 { font-size: 1.2rem; } }
+  @container rdoc (max-width: 26rem) { & .jh-rdoc__facts, & .jh-rdoc__pair { grid-template-columns: minmax(0, 1fr); } & .jh-rdoc__logo { height: 2.1rem; } & .jh-rdoc__head h2 { font-size: 1.05rem; } }
+}
+@media print {
+  .jh-rdoc { font-size: 10.5pt;
+    & .jh-rdoc__sheet { gap: 5mm; } & .jh-rdoc__logo { height: 17mm; } & .jh-rdoc__head { padding-bottom: 4mm; } & .jh-rdoc__head h2 { font-size: 21pt; } & .jh-rdoc__head p { font-size: 11.5pt; }
+    & .jh-rdoc__facts > div { grid-template-columns: 30mm minmax(0, 1fr); break-inside: avoid; } & .jh-rdoc__facts span { font-size: 9.5pt; padding: 2.2mm 3mm; } & .jh-rdoc__facts strong { padding: 2.2mm 3mm; }
+    & .jh-rdoc__box h3 { font-size: 11pt; padding: 2mm 3mm; } & .jh-rdoc__text { padding: 3mm 4mm; min-height: 46mm; } & [data-k="work"] .jh-rdoc__text { min-height: 86mm; }
+  }
+}
+/* 프로젝트 홈 오른쪽 칸(PC)에서는 문서가 한눈에 들어오게 조금 촘촘히 */
+.pp-side { & .jh-pjt__paper { padding: var(--sp-2) 0 0; } & .jh-pjt__paper + .jh-field__hint { display: none; } & .jh-rdoc__sheet { gap: .7rem; } & .jh-rdoc__text { min-height: 4.5rem; } & [data-k="work"] .jh-rdoc__text { min-height: 7rem; } }
+@media (max-height: 800px) { .pp-side { & .jh-rdoc__sheet { gap: .45rem; } & .jh-rdoc__head { padding-bottom: .3rem; } & .jh-rdoc__logo { height: 2.2rem; } & .jh-rdoc__head h2 { font-size: 1.05rem; } & .jh-rdoc__facts :is(span, strong) { padding-block: .2rem; } & .jh-rdoc__box h3 { padding-block: .2rem; } & .jh-rdoc__text { min-height: 2.6rem; padding: .35rem .6rem; line-height: 1.5; } & [data-k="work"] .jh-rdoc__text { min-height: 4.5rem; } } }
+/* 출역·공수 기록과 다를 때의 알림: 문구와 버튼을 한 줄에, 좁으면 아래로 */
+.jh-pjt__attdiff { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-2); margin-bottom: var(--sp-2); & span { flex: 1 1 12rem; } }
+.pp-side .jh-pjt__attdiff { padding: .25rem .6rem; margin-bottom: 0; font-size: .8125rem; & .jh-btn { min-height: 0; padding: .2rem .7rem; font-size: .8125rem; } }
+.pp-side .jh-pjt__pad:has(> .jh-pjt__attdiff) { gap: var(--sp-1); }
+/* 출역·공수의 월 이동: PC 는 맨 위에서만 달을 넘기고 날짜는 달력에서 누른다. 폰은 위에서 날짜, 아래 달력에서 달(대표님 2026-12-24) */
+.jh-pa__monthnav { display: none; }
+.jh-pa__monthnav strong { font-size: var(--fs-lg); white-space: nowrap; min-width: 7.5rem; text-align: center; font-variant-numeric: tabular-nums; }
+@media (min-width: 1200px) { .jh-pa__monthnav { display: inline-flex; } .jh-pa__daynav { display: none; } .jh-pa__dl { margin-left: auto; } .jh-pa__kpis { margin-left: 0; } }
+.jh-pa__month .jh-pjt__calc[data-today="true"] .jh-pjt__calnum { flex: 0 0 2rem; min-width: 0; padding-inline: 0; margin-inline: calc(50% - 1rem); text-align: center; }
+/* 왼쪽 메뉴가 두 줄인 화면의 작은 창: 창은 넓어도 이 칸이 좁으므로 요약 카드를 접고(위쪽 탭으로 본다) 달력에 자리를 준다. 더 좁으면 폰처럼 위아래로 */
+#pa-body { container: pabody / inline-size; }
+@media (min-width: 1200px) { @container pabody (max-width: 54.99rem) {
+  .jh-pa.jh-pjt { grid-template-columns: minmax(0, 1fr) clamp(19rem, 42%, 22rem); }
+  .jh-pa .jh-pa__cards, .jh-pa .jh-pa__back, .jh-pa .jh-pa__dl { display: none; }
+  .jh-pa .jh-pa__kpis { margin-left: auto; }
+  .jh-pa .jh-ro__ftabs { display: flex; }
+  .jh-pa > .jh-pjt__side { grid-template-rows: auto minmax(0, 1fr); }
+} }
+@media (min-width: 900px) { @container pabody (max-width: 44rem) {
+  .jh-pa.jh-pjt { grid-template-columns: minmax(0, 1fr); }
+  .jh-pa > .jh-pjt__main { grid-column: 1; grid-row: 2; }
+  .jh-pa > .jh-pjt__side { grid-column: 1; grid-row: 3; }
+} }
