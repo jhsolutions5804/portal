@@ -1,21 +1,21 @@
 /* 플랫폼에 꽂는 모듈 목록 — 모듈을 더하거나 빼는 일은 이 파일 한 곳만 고친다.
  * 각 항목은 { manifest, mount }. 핵심부(core/)는 모듈 폴더를 직접 알지 못하고 이 목록만 읽는다. */
-import { mountScheduleBoard, SCHEDULE_CONFIG } from '../shared/schedule-board.js?v=20261225b';
-import * as edoc from './edoc/index.js?v=20261225b';
-import * as attendance from './attendance/index.js?v=20261225b';
-import * as calendar from './calendar/index.js?v=20261225b';
-import * as company from './company/index.js?v=20261225b';
-import * as evalm from './eval/index.js?v=20261225b';
-import * as finance from './finance/index.js?v=20261225b';
-import * as plan from './plan/index.js?v=20261225b';
-import * as general from './general/index.js?v=20261225b';
-import * as hr from './hr/index.js?v=20261225b';
-import * as entry from './entry/index.js?v=20261225b';
-import * as myinfo from './myinfo/index.js?v=20261225b';
-import * as deploy from './deploy/index.js?v=20261225b';
-import * as myresume from './myresume/index.js?v=20261225b';
-import * as pjt from './pjt/index.js?v=20261225b';
-import { modules as legacy, hostNative } from './legacy/index.js?v=20261225b';
+import { mountScheduleBoard, SCHEDULE_CONFIG } from '../shared/schedule-board.js?v=20261228d';
+import * as edoc from './edoc/index.js?v=20261228d';
+import * as attendance from './attendance/index.js?v=20261228d';
+import * as calendar from './calendar/index.js?v=20261228d';
+import * as company from './company/index.js?v=20261228d';
+import * as evalm from './eval/index.js?v=20261228d';
+import * as finance from './finance/index.js?v=20261228d';
+import * as plan from './plan/index.js?v=20261228d';
+import * as general from './general/index.js?v=20261228d';
+import * as hr from './hr/index.js?v=20261228d';
+import * as entry from './entry/index.js?v=20261228d';
+import * as myinfo from './myinfo/index.js?v=20261228d';
+import * as deploy from './deploy/index.js?v=20261228d';
+import * as myresume from './myresume/index.js?v=20261228d';
+import * as pjt from './pjt/index.js?v=20261228d';
+import { modules as legacy, hostNative, legacyMenus } from './legacy/index.js?v=20261228d';
 
 export const MODULES = [
   { manifest: edoc.manifest, mount: edoc.mount },
@@ -86,4 +86,21 @@ hostNative('hr', 'home', hr.mountHome);   // 인사 홈 새 화면(요약 카드
 export function installShellDocks(shell, me) {
   const offs = []; try { const d = shell && shell.dock ? pjt.installFilesDock(shell.dock, me) : null; if (d) offs.push(d.dispose); } catch (e) { console.warn('[자료 패널] 설치하지 못함', (e && e.message) || e); }
   return () => offs.forEach((f) => { try { f(); } catch (e) { /* 정리 실패는 무시 */ } });
+}
+
+/** 도우미 창(shared/helper-bot.js)에 넘기는 것: 이 사람이 메뉴에서 쓸 수 있는 기능과 프로젝트 목록. mods = 이 사람에게 보이는 모듈. 일정 등록은 일정 화면(mountSchedule 의 manage)과 같은 판정 */
+export function helperDeps(me, mods) {
+  const has = (id) => (mods || []).some((m) => m.id === id);
+  return {
+    can: { leave: has('edoc'), schedule: has('pjt') && !!(me && (me.admin || (me.perms && me.perms.pjt))), pjt: has('pjt'), myteam: has('myteam'), admin: !!(me && me.admin) },
+    menus: helperMenus(me, has), menusAll: helperMenus({ admin: true }, () => true),
+    loadProjects: () => pjt.helperProjects(me), loadPeople: () => edoc.helperPeople(me),
+    loadDocProjects: async () => { const [list, reg] = await Promise.all([edoc.helperDocProjects(), pjt.helperProjects(me).catch(() => [])]); return list.map((p) => { const r = reg.find((x) => x.id === p.reg); return { id: p.id, name: p.name, nicknames: [p.code].concat(r ? [r.name, Array.isArray(r.nicknames) ? r.nicknames.join(',') : r.nicknames] : []).filter(Boolean).join(','), allowed: true }; }); }
+  };
+}
+/** 도우미가 이름으로 열 수 있는 메뉴 [{ label, hash, group }] — 왼쪽 메뉴를 만드는 함수를 그대로 써서, 메뉴에 안 보이는 화면은 목록에도 없다. menusAll(관리자 기준 전체)은 「권한이 없습니다」라고 답할 때만 쓴다 */
+export function helperMenus(me, has) {
+  const out = (has('edoc') ? edoc.helperMenu(me) : []).concat(legacyMenus(me, has));
+  if (has('entry')) out.push({ label: '입사 입력', hash: '#/entry/list', group: '인사' }); if (has('attendance')) out.push({ label: '출퇴근 기록', hash: '#/attendance/input', group: '출퇴근' }, { label: '출퇴근', hash: '#/attendance/input', group: '출퇴근' }); if (has('calendar')) out.push({ label: '달력', hash: '#/calendar/month', group: '일정' }, { label: '회사 일정', hash: '#/calendar/month', group: '일정' });
+  return out;
 }
